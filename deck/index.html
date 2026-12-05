@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 自动化 · 从工具到成片</title>
+<style>
+  :root{
+    --bg:#f6efe3; --card:#fffdf8; --ink:#181310; --ink-2:#3b322a; --dim:#7d6c58;
+    --line:#e2d4bf; --line-2:#efe5d4; --red:#d8452b; --gold:#b9791f;
+    --serif:"Songti SC","STSong",serif; --sans:"Hiragino Sans GB","PingFang SC",sans-serif; --mono:"SF Mono","Menlo",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(120% 60% at 50% -10%,#fffaf0 0%,rgba(255,250,240,0) 60%),
+       linear-gradient(180deg,#f8f2e6 0%,var(--bg) 40%,#f2ead9 100%);
+       background-attachment:fixed;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 44px;position:relative}
+  .top{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--line);
+       font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+  .top .dot{width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block;margin-right:10px;animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* wall */
+  .opener{padding:44px 0 40px}
+  .kicker{font-family:var(--mono);font-size:13px;letter-spacing:.3em;color:var(--red);margin-bottom:20px}
+  .opener h1{font-family:var(--serif);font-weight:900;font-size:clamp(40px,5.4vw,78px);line-height:1.06;letter-spacing:-.015em}
+  .opener h1 em{font-style:normal;color:var(--red)}
+  .opener .sub{margin-top:16px;font-size:19px;line-height:1.7;color:var(--ink-2)}
+  .wall{height:min(56vh,520px);min-height:380px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden;margin-top:26px;
+        mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);
+        -webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+  .lane{overflow:hidden;position:relative;flex:0 0 auto}
+  .track{display:flex;align-items:center;gap:14px;width:max-content;animation:drift linear infinite;will-change:transform}
+  .lane.rev .track{animation-direction:reverse}
+  .lane:hover .track{animation-play-state:paused}
+  @keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--shift,-50%),0,0)}}
+  .chip{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+        height:54px;min-height:0;padding:0 16px;white-space:nowrap;box-shadow:0 4px 14px rgba(120,95,60,.07);flex:0 0 auto}
+  .chip img{width:30px;height:30px;border-radius:7px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px rgba(24,19,16,.06)}
+  .chip .txt{display:flex;flex-direction:column;line-height:1.2}
+  .chip .name{font-size:16px;font-weight:700}
+  .chip .role{font-size:11.5px;color:var(--dim);margin-top:2px}
+  .chip.key{background:linear-gradient(180deg,#fdeae4,#fffdf8);border-color:rgba(216,69,43,.55);
+            box-shadow:0 0 0 1px rgba(216,69,43,.15),0 10px 28px rgba(216,69,43,.18)}
+  .chip.key .name,.chip.key .role{color:var(--red)}
+  .wallfoot{display:flex;justify-content:space-between;margin-top:18px;font-size:14px;color:var(--dim)}
+  .wallfoot b{color:var(--ink)}
+
+  section{padding:74px 0}
+  .shead{display:flex;align-items:baseline;gap:24px;margin-bottom:34px}
+  .sno{font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--red);padding-top:8px}
+  h2{font-family:var(--serif);font-weight:900;font-size:clamp(32px,4vw,52px);line-height:1.16}
+  .note{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim);margin-left:auto}
+
+  /* categories */
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .catcard{background:var(--card);border:1px solid var(--line);padding:22px 22px 18px;box-shadow:0 6px 20px rgba(120,95,60,.06)}
+  .catcard h3{font-family:var(--serif);font-size:21px;font-weight:900;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .catcard h3 span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);font-weight:400}
+  .catrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:14.5px}
+  .catrow:last-child{border-bottom:none}
+  .catrow img{width:24px;height:24px;border-radius:6px;object-fit:contain;background:#fff;box-shadow:0 0 0 1px rgba(24,19,16,.06)}
+  .catrow b{font-weight:700;white-space:nowrap}
+  .catrow .r{color:var(--dim);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .catrow .bdg{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--red);
+               border:1px solid rgba(216,69,43,.35);padding:2px 6px;white-space:nowrap;flex:0 0 auto}
+  .catcard.wide{grid-column:span 2;background:linear-gradient(180deg,#fdece6,#fffdf8);border-color:rgba(216,69,43,.4)}
+  .catcard.wide h3{color:var(--red)}
+  .catcard.wide .rows{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+  .catfoot{display:flex;justify-content:space-between;margin-top:24px;font-size:14px;color:var(--dim)}
+  .catfoot b{color:var(--ink)}
+
+  /* flowchart */
+  .flowimg{display:block;width:min(860px,100%);margin:0 auto;border:1px solid var(--line);box-shadow:0 16px 50px rgba(120,95,60,.14);background:#fff}
+  .flowcap{text-align:center;margin-top:18px;font-size:15px;color:var(--dim)}
+  .flowcap b{color:var(--ink)}
+  .pills{display:flex;justify-content:center;gap:12px;margin-bottom:28px;flex-wrap:wrap}
+  .pill{font-family:var(--mono);font-size:12px;letter-spacing:.1em;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--ink-2)}
+  .pill b{color:var(--red)}
+
+  /* lightbox */
+  .flowimg{cursor:zoom-in}
+  .zoomhint{text-align:center;margin-top:10px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--dim)}
+  #lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;
+            background:rgba(20,15,12,.93);backdrop-filter:blur(3px);cursor:zoom-out}
+  #lightbox.on{display:flex}
+  #lightbox img{max-width:96vw;max-height:94vh;object-fit:contain;transition:transform .12s ease-out;
+                box-shadow:0 30px 80px rgba(0,0,0,.6);transform-origin:center center}
+  #lightbox .lbhint{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+                    font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:rgba(255,255,255,.65)}
+  #lightbox .lbclose{position:fixed;top:20px;right:26px;font-family:var(--mono);font-size:12px;
+                     letter-spacing:.12em;color:rgba(255,255,255,.8);cursor:pointer;padding:8px 12px;
+                     border:1px solid rgba(255,255,255,.28)}
+
+  /* case videos */
+  .casevids{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+  .cvid{border:1px solid var(--line);background:var(--card);box-shadow:0 8px 24px rgba(120,95,60,.07)}
+  .cvid .screen{position:relative;height:min(52vh,470px);background:#0f0d0c;overflow:hidden}
+  .cvid video{width:100%;height:100%;object-fit:contain;display:block;background:#0f0d0c}
+  .cvid .cb{padding:16px 18px 18px;border-top:1px solid var(--line-2)}
+  .cvid .cb h4{font-family:var(--serif);font-size:21px;font-weight:900;margin-bottom:6px}
+  .cvid .cb p{font-size:14px;line-height:1.6;color:var(--ink-2)}
+  .cvid .cb .d{font-family:var(--mono);font-size:11px;color:var(--red);margin-top:9px;letter-spacing:.06em}
+
+  .play{position:absolute;inset:0;display:grid;place-items:center;cursor:pointer;
+        background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.05),rgba(0,0,0,.35));transition:opacity .3s}
+  .play span{width:70px;height:70px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);display:grid;place-items:center;
+             background:rgba(20,17,16,.35);transition:.3s}
+  .play span::after{content:"";border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
+  .play:hover span{transform:scale(1.08);border-color:#fff;background:rgba(216,69,43,.75)}
+  .playing .play{opacity:0;pointer-events:none}
+
+  .partband{background:var(--red);color:#fff;padding:66px 0}
+  .partband .inner{max-width:1280px;margin:0 auto;padding:0 44px}
+  .partband .pk{font-family:var(--mono);font-size:13px;letter-spacing:.3em;opacity:.8;margin-bottom:16px}
+  .partband h2{font-family:var(--serif);font-weight:900;font-size:clamp(36px,5vw,68px);color:#fff;line-height:1.08}
+  .partband p{margin-top:14px;font-size:18px;opacity:.9}
+
+  .hero{padding:76px 0 50px}
+  .hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(48px,6.6vw,96px);line-height:1.04;letter-spacing:-.015em}
+  .hero h1 em{font-style:normal;color:var(--red)}
+  .hero .sub{margin-top:26px;max-width:780px;font-size:20px;line-height:1.8;color:var(--ink-2)}
+  .hero .sub b{color:var(--ink);font-weight:700}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:48px;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+  .stat{padding:24px 24px 28px;border-right:1px solid var(--line)}
+  .stat:last-child{border-right:none}
+  .stat .n{font-family:var(--serif);font-size:clamp(30px,3.4vw,48px);font-weight:900;line-height:1}
+  .stat .n small{font-family:var(--sans);font-size:15px;font-weight:400;color:var(--dim);margin-left:5px}
+  .stat .l{font-size:13px;letter-spacing:.12em;color:var(--dim);margin-top:12px}
+  .stat.hot .n{color:var(--red)}
+
+  .chart{display:grid;grid-template-columns:170px 1fr 120px;gap:0 26px;align-items:center}
+  .chart .row{display:contents}
+  .chart .name{font-size:18px;padding:17px 0;border-top:1px solid var(--line)}
+  .chart .bar-cell{padding:17px 0;border-top:1px solid var(--line)}
+  .chart .bar{height:26px;background:#ece0cc;position:relative;overflow:hidden}
+  .chart .bar i{position:absolute;top:0;bottom:0;left:0}
+  .chart .row:nth-child(2) .bar i{background:#b9a98e}
+  .chart .row:nth-child(3) .bar i{background:var(--gold)}
+  .chart .row:nth-child(4) .bar i{background:var(--red)}
+  .chart .row:nth-child(5) .bar i{background:var(--ink)}
+  .chart .val{font-family:var(--mono);font-size:16px;text-align:right}
+  .chart .val b{font-size:20px}
+  .verdict{margin-top:26px;padding:22px 26px;border-left:4px solid var(--red);
+           background:linear-gradient(90deg,rgba(216,69,43,.09),rgba(216,69,43,0) 72%);font-size:18px;line-height:1.75}
+  .verdict b{color:var(--red)}
+
+  .parts{width:100%;border-collapse:collapse;margin-top:6px}
+  .parts th{font-size:12px;letter-spacing:.14em;text-align:left;font-weight:400;color:var(--dim);padding:0 18px 14px;border-bottom:2px solid var(--ink)}
+  .parts td{padding:22px 18px;border-bottom:1px solid var(--line);vertical-align:top;font-size:17.5px;line-height:1.6}
+  .parts td:first-child{font-family:var(--serif);font-weight:900;font-size:21px;white-space:nowrap;width:130px}
+  .parts td:last-child{color:var(--red)}
+
+  .card{border:1px solid var(--line);background:var(--card);box-shadow:0 10px 30px rgba(120,95,60,.08)}
+  .card .slate{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line-2);
+               font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--dim)}
+  .card .slate .st{color:var(--red)}
+  .card .screen{position:relative;background:#0f0d0c;height:min(56vh,510px);width:100%;overflow:hidden;border-bottom:1px solid var(--line-2)}
+  .card video{height:100%;width:100%;object-fit:contain;display:block;background:#0f0d0c}
+  .card .meta{padding:20px 22px 24px}
+  .card .meta h3{font-family:var(--serif);font-size:25px;font-weight:900;margin-bottom:9px}
+  .card .meta p{font-size:15.5px;line-height:1.7;color:var(--ink-2)}
+  .card .meta .tags{margin-top:15px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:6px 10px;border:1px solid var(--line);color:var(--dim);background:#fbf6ec}
+  .tag.hot{border-color:rgba(216,69,43,.45);color:var(--red);background:rgba(216,69,43,.05)}
+
+  .raw{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+  .rawcard{border:1px solid var(--line);background:var(--card);box-shadow:0 8px 22px rgba(120,95,60,.07)}
+  .rawcard .screen{position:relative;aspect-ratio:9/16;background:#141110;overflow:hidden}
+  .rawcard video{width:100%;height:100%;object-fit:cover;display:block}
+  .rawcard .play span{width:50px;height:50px}
+  .rawcard .play span::after{border-left-width:12px;border-top-width:7px;border-bottom-width:7px}
+  .rawcard .rb{padding:14px 16px 16px;border-top:1px solid var(--line-2)}
+  .rawcard .rb h4{font-family:var(--serif);font-size:18px;font-weight:900;margin-bottom:6px}
+  .rawcard .rb p{font-size:13px;line-height:1.6;color:var(--dim)}
+  .rawcard .rb .dur{font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.08em;margin-top:8px;display:block}
+
+  .hookwrap{display:grid;grid-template-columns:320px 1fr;gap:56px;align-items:start}
+  .hookvideo .screen{position:relative;width:320px;aspect-ratio:9/16;background:#141110;overflow:hidden;border:1px solid var(--line)}
+  .hookvideo .screen video{width:100%;height:100%;object-fit:cover;display:block}
+  .hookcap{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);margin-top:12px;text-align:center}
+  .hookrow{display:grid;grid-template-columns:60px 1fr;gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+  .hookrow .hk{font-family:var(--serif);font-weight:900;font-size:29px;color:var(--red);line-height:1}
+  .hookrow h4{font-size:18px;font-weight:700;margin-bottom:8px}
+  .hookrow p{font-size:16.5px;line-height:1.65}
+  .hookrow p span{color:var(--dim);font-size:14.5px}
+  .hooknote{margin-top:24px;padding:18px 22px;border-left:4px solid var(--gold);background:rgba(185,121,31,.08);font-size:16px;line-height:1.6}
+
+  .diff{display:grid;grid-template-columns:190px 1fr 1fr}
+  .diff > div{padding:20px 22px;border-bottom:1px solid var(--line);font-size:16.5px;line-height:1.6}
+  .diff .h{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--dim);border-bottom:2px solid var(--ink)}
+  .diff .k{font-family:var(--serif);font-weight:900;font-size:19px;border-right:1px solid var(--line)}
+  .diff .bad{color:#9a8b78;border-right:1px solid var(--line)}
+  .diff .good b{color:var(--red)}
+
+  .bounds{display:grid;grid-template-columns:repeat(2,1fr);gap:0 60px}
+  .bound{padding:26px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:66px 1fr;gap:20px}
+  .bound .bn{font-family:var(--mono);font-size:13px;color:var(--red);padding-top:4px}
+  .bound h4{font-family:var(--serif);font-size:22px;font-weight:900;margin-bottom:8px}
+  .bound p{font-size:16px;line-height:1.7;color:var(--ink-2)}
+
+  /* six steps */
+  .flow{display:flex;align-items:stretch;gap:0}
+  .fstep{flex:1 1 0;min-width:0;position:relative;background:var(--card);border:1px solid var(--line);
+         border-radius:16px;padding:20px 18px 18px;display:flex;flex-direction:column;min-height:196px;
+         box-shadow:0 8px 24px rgba(120,95,60,.06);transition:transform .25s,box-shadow .25s,border-color .25s}
+  .fstep:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(120,95,60,.13);border-color:rgba(216,69,43,.32)}
+  .fstep .num{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1;
+              color:rgba(216,69,43,.22);margin-bottom:12px}
+  .fstep h4{font-family:var(--serif);font-size:22px;font-weight:900;margin-bottom:9px;letter-spacing:.01em}
+  .fstep p{font-size:13.5px;line-height:1.55;color:var(--ink-2);flex:1}
+  .fstep .tag{margin-top:15px;align-self:flex-start;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+              padding:4px 10px;border-radius:999px;background:rgba(216,69,43,.1);color:var(--red);
+              border:1px solid rgba(216,69,43,.24)}
+  .fstep.human .tag{background:rgba(185,121,31,.13);color:var(--gold);border-color:rgba(185,121,31,.3)}
+  .fsep{flex:0 0 34px;display:grid;place-items:center}
+  .fsep svg{display:block}
+  @media (max-width:900px){
+    .flow{flex-direction:column;gap:14px}
+    .fstep{min-height:0}
+    .fsep{flex:0 0 26px;justify-items:start;padding-left:22px;transform:rotate(90deg)}
+  }
+
+  .videos{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+  footer{padding:60px 0 76px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--dim);
+         display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+
+  @media (max-width:1100px){.raw{grid-template-columns:repeat(3,1fr)}.flow{grid-template-columns:repeat(3,1fr)}.casevids{grid-template-columns:1fr}.cats{grid-template-columns:repeat(2,1fr)}.catcard.wide{grid-column:span 2}}
+  @media (max-width:900px){
+    .wrap{padding:0 20px}.partband .inner{padding:0 20px}
+    .stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}
+    .videos,.hookwrap,.bounds{grid-template-columns:1fr}
+    .raw{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(2,1fr)}
+    .diff{grid-template-columns:110px 1fr 1fr}.chart{grid-template-columns:100px 1fr 84px}
+    .cats{grid-template-columns:1fr}.catcard.wide{grid-column:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div><span class="dot"></span>现场演示 · 2026.12.02</div>
+    <div>AI 自动化 · 从工具到成片</div>
+  </div>
+
+  <!-- 全景墙 -->
+  <header class="opener">
+    <div class="kicker">AI LANDSCAPE · 2026</div>
+    <h1>现在的 AI，<em>已经铺满整张桌子</em></h1>
+    <p class="sub">四十多款常用工具，各自站在不同的位置——先别急着选，先看清有哪些。</p>
+    <div class="wall" id="wall"></div>
+    <div class="wallfoot"><span>工具从来不是问题，<b>把它串到你那件活上</b>才是。</span><span>鼠标悬停可以停住那一行</span></div>
+  </header>
+
+  <!-- 01 分类 -->
+  <section>
+    <div class="shead"><div class="sno">01</div><h2>别按「哪个强」记，按「替你做哪段活」记</h2><div class="note">七种工作类型</div></div>
+    <div class="cats" id="cats"></div>
+    <div class="catfoot"><span>同一条里差别只在细节：谁更便宜、谁更稳、谁中文更好。</span><span><b>WorkBuddy 不是某一栏</b>，是把这几栏串成一条能跑的线</span></div>
+  </section>
+
+  <!-- 02 流程图 -->
+  <section>
+    <div class="shead"><div class="sno">02</div><h2>怎么把它串起来：一条线走完</h2><div class="note">前端 → 中端 → 后端</div></div>
+    <div class="pills"><span class="pill"><b>前端</b> 接信息</span><span class="pill"><b>中端</b> 做判断</span><span class="pill"><b>后端</b> 真执行</span></div>
+    <img class="flowimg" src="assets/imgs/flow.jpg" alt="如何用 WorkBuddy 打通 AI 自动化" />
+    <div class="flowcap">下面那一栏是同一条线的实例：<b>视频号消息回复</b>——读取 → 匹配答案 → 点击回复 → 检查记录，复杂问题转人工。</div>
+    <div class="zoomhint">点图片全屏 · 滚轮放大 · Esc 关闭</div>
+  </section>
+
+  <!-- 03 三个案例 -->
+  <section>
+    <div class="shead"><div class="sno">03</div><h2>三个正在跑的自动化</h2><div class="note">屏幕录制 · 不是演示动画</div></div>
+    <div class="casevids">
+      <div class="cvid" data-video>
+        <div class="screen"><video src="assets/cases/channels.mp4" poster="assets/cases/poster_channels.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="cb"><h4>视频号 · 自动回复</h4><p>评论区不再手动回，每天早上 10 点自己跑一遍。</p><div class="d">屏幕录制 26s</div></div>
+      </div>
+      <div class="cvid" data-video>
+        <div class="screen"><video src="assets/cases/gzh.mp4" poster="assets/cases/poster_gzh.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="cb"><h4>公众号 · 自动发布</h4><p>排版、封面、正文一次贴进去，后台自己点完。</p><div class="d">屏幕录制 29s</div></div>
+      </div>
+      <div class="cvid" data-video>
+        <div class="screen"><video src="assets/cases/tk.mp4" poster="assets/cases/poster_tk.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="cb"><h4>TikTok Shop · 后台操作</h4><p>店铺后台的重复动作，交给一个能自己点页面的 Agent。</p><div class="d">屏幕录制 37s</div></div>
+      </div>
+    </div>
+    <div class="hooknote">这三个都不是「AI 帮你写」，是「AI 帮你点」。<b>能点页面，就能接管绝大多数后台。</b></div>
+  </section>
+
+  <section class="partband">
+    <div class="inner">
+      <div class="pk">PART 02 · 一个具体案例</div>
+      <h2>从一个爆款视频，<br/>到一条能投的片子</h2>
+      <p>下面这条线，把上面那套自动化能力，用在内容生产上。</p>
+    </div>
+  </section>
+
+  <header class="hero">
+    <div class="kicker">CASE / 圣诞雪人小屋</div>
+    <h1>一条没人点赞的<br/>视频，为什么能<em>卖货</em>？</h1>
+    <p class="sub">抖音 48.6 万播放，点赞只有 2669，收藏 3.9 万，评论 2.3 万。点赞被收藏和评论<b>反超</b>——它不是一条让人欣赏的内容，是一件被人拿去用的<b>工具</b>。看懂这一点，才知道该复刻什么。</p>
+    <div class="stats">
+      <div class="stat hot"><div class="n">48.6<small>万</small></div><div class="l">播放</div></div>
+      <div class="stat"><div class="n">2669</div><div class="l">点赞</div></div>
+      <div class="stat hot"><div class="n">3.9<small>万</small></div><div class="l">收藏</div></div>
+      <div class="stat"><div class="n">2.3<small>万</small></div><div class="l">评论</div></div>
+    </div>
+  </header>
+
+  <section>
+    <div class="shead"><div class="sno">04</div><h2>反常的那三个数字</h2><div class="note">对标时长 27 秒</div></div>
+    <div class="chart">
+      <div class="row"><div class="name">点赞</div><div class="bar-cell"><div class="bar"><i style="width:6.8%"></i></div></div><div class="val"><b>2669</b></div></div>
+      <div class="row"><div class="name">收藏</div><div class="bar-cell"><div class="bar"><i style="width:80%"></i></div></div><div class="val"><b>3.9万</b></div></div>
+      <div class="row"><div class="name">评论</div><div class="bar-cell"><div class="bar"><i style="width:59%"></i></div></div><div class="val"><b>2.3万</b></div></div>
+      <div class="row"><div class="name">评论率</div><div class="bar-cell"><div class="bar"><i style="width:100%"></i></div></div><div class="val"><b>4.7%</b></div></div>
+    </div>
+    <div class="verdict">正常带货视频的评论率是 0.5%–1%，这条是 <b>5–9 倍</b>。评论区没有一条问价格，全在说「凭什么不是我」。<br/>它实际是一条<b>转发给男朋友的催礼信</b>，产品只是借口。</div>
+  </section>
+
+  <section>
+    <div class="shead"><div class="sno">05</div><h2>每个零件真正在干什么</h2></div>
+    <table class="parts">
+      <thead><tr><th>零件</th><th>它看起来在做什么</th><th>它实际在做什么</th></tr></thead>
+      <tbody>
+        <tr><td>钩子</td><td>「本以为是个普通的圣诞礼物」——制造悬念</td><td>制造「别人收到了，我没有」的落差</td></tr>
+        <tr><td>中段</td><td>双手拆盒，展示产品</td><td>展示「收到的人是什么反应」，全程动作，没有一帧摆拍</td></tr>
+        <tr><td>结尾</td><td>「对象没嫌弃你的礼物，你就赢了」——促转化</td><td>替转发的人把话说出口，让她转发时不尴尬</td></tr>
+      </tbody>
+    </table>
+    <div class="verdict">复刻的是<b>结构</b>：钩子放关系、中段放动作、结尾替观众说话。文案一句没抄——抄结构可以，抄话术会判重。</div>
+  </section>
+
+  <section>
+    <div class="shead"><div class="sno">06</div><h2>素材：豆包原片，5 段</h2><div class="note">每段 10 秒 · 没剪过</div></div>
+    <div class="raw">
+      <div class="rawcard" data-video>
+        <div class="screen"><video src="assets/raw/S1_拆快递.mp4" poster="assets/raw/poster_S1_拆快递.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="rb"><h4>S1 拆快递</h4><p>手机随手拍，女生坐在地板上划开纸箱</p><span class="dur">10s</span></div>
+      </div>
+      <div class="rawcard" data-video>
+        <div class="screen"><video src="assets/raw/S2_掏出礼盒.mp4" poster="assets/raw/poster_S2_掏出礼盒.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="rb"><h4>S2 掏出礼盒</h4><p>手伸进气泡膜，把系红丝带的礼盒提出来</p><span class="dur">10s</span></div>
+      </div>
+      <div class="rawcard" data-video>
+        <div class="screen"><video src="assets/raw/S3_解丝带开盒.mp4" poster="assets/raw/poster_S3_解丝带开盒.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="rb"><h4>S3 解丝带开盒</h4><p>解丝带 → 掀盖 → 取出小屋，一个连续动作</p><span class="dur">10s</span></div>
+      </div>
+      <div class="rawcard" data-video>
+        <div class="screen"><video src="assets/raw/S4_点亮与反应.mp4" poster="assets/raw/poster_S4_点亮与反应.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="rb"><h4>S4 点亮与反应</h4><p>火苗靠近开关 → 灯一盏盏亮 → 她的侧脸</p><span class="dur">10s</span></div>
+      </div>
+      <div class="rawcard" data-video>
+        <div class="screen"><video src="assets/raw/S5_夜景.mp4" poster="assets/raw/poster_S5_夜景.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="rb"><h4>S5 夜景</h4><p>关了灯的卧室，只有小屋亮着，缓慢推近</p><span class="dur">10s</span></div>
+      </div>
+    </div>
+    <div class="hooknote">这 5 段每段都有自己的声音，而且<b>音色、电平各不相同</b>——所以成片里把人声全部拿掉，整片重配一条。这就是「声音不一致」那个问题的解法。</div>
+  </section>
+
+  <section>
+    <div class="shead"><div class="sno">07</div><h2>成片：同一批素材，两种打法</h2></div>
+    <div class="videos">
+      <div class="card" data-video>
+        <div class="slate"><span class="st">● 内容版</span><span>20.4s / 1080×1920 / 口播</span></div>
+        <div class="screen"><video src="output/v5_main.mp4" poster="output/poster_main.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="meta"><h3>故事版 · 20.4 秒</h3><p>11 个镜头，5 句口播。收礼人视角：先说「他说今年随便送」，再给那个「不是我的名字」的快递。</p>
+          <div class="tags"><span class="tag hot">自然流</span><span class="tag">5 段原片</span><span class="tag">单音色配音</span></div></div>
+      </div>
+      <div class="card" data-video>
+        <div class="slate"><span class="st">● 投放版</span><span>15.0s / 1080×1920 / 无口播</span></div>
+        <div class="screen"><video src="output/投放版_15s_圆圈.mp4" poster="output/poster_product.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="meta"><h3>产品版 · 15 秒</h3><p>去掉故事和字幕，只留画面与副歌。结尾金圈＋缓慢推近，把视线钉在产品上。</p>
+          <div class="tags"><span class="tag hot">投流</span><span class="tag">同批素材</span><span class="tag">无配音</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shead"><div class="sno">08</div><h2>钩子才是那个变量</h2><div class="note">同一条画面 · 只换前三秒</div></div>
+    <div class="hookwrap">
+      <div class="hookvideo" data-video>
+        <div class="screen"><video src="output/钩子对照_3版.mp4" poster="output/poster_main.jpg" playsinline preload="metadata"></video><div class="play"><span></span></div></div>
+        <div class="hookcap">13.8s · 三个开头连播 · 有声音</div>
+      </div>
+      <div>
+        <div class="hookrow"><div class="hk">A</div><div><h4>关系型 · 主片用的就是这个</h4><p>「他说今年随便送，我信了。」<br/><span>一句话同时打中送礼的和收礼的，转发时什么都不用说。</span></p></div></div>
+        <div class="hookrow"><div class="hk">B</div><div><h4>身份型 · 适合投流</h4><p>「收到这个的女生，朋友圈已经发了三条。」<br/><span>给的是情绪不是情节，前两秒完播率通常更高。</span></p></div></div>
+        <div class="hookrow"><div class="hk">C</div><div><h4>悬念型 · 能看完，但不会转发</h4><p>「这个快递，不是我买的。」<br/><span>悬念解开就结束了，没有转发的理由。</span></p></div></div>
+        <div class="hooknote">观众判断要不要停留，平均 1.5 秒。钩子不是开头，是筛选器。</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shead"><div class="sno">09</div><h2>这一版改了什么</h2><div class="note">上一版能看，但有三个硬伤</div></div>
+    <div class="diff">
+      <div class="h">维度</div><div class="h">上一版</div><div class="h">现在</div>
+      <div class="k">声音</div><div class="bad">两段素材各自生成，音色、电平都不一样（峰值差 5.2dB）</div><div class="good">全片<b>一条配音</b>，原素材人声不进入成片</div>
+      <div class="k">字幕</div><div class="bad">先剪画面再贴字幕，时间是估的，从头错到尾</div><div class="good">先合成口播、量出停顿、<b>再排字幕</b>，误差 0.005 秒</div>
+      <div class="k">节奏</div><div class="bad">26 秒里有 12 秒「画面在动但没有信息」</div><div class="good">砍掉空拍，<b>20.4 秒 11 个镜头</b>，每个切点落在动作上</div>
+      <div class="k">转场</div><div class="bad">两段之间硬切，产品状态不连续，一眼看出拼接</div><div class="good">开盒处用<b>叠化</b>遮掉跳时，其余硬切保节奏</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shead"><div class="sno">10</div><h2>做不到的部分，也要说清楚</h2></div>
+    <div class="bounds">
+      <div class="bound"><div class="bn">A</div><div><h4>产品跨镜头会变形</h4><p>盒子里的那间和桌上那间不是同一个模型。解法是同一张首帧图锁死，宁可少拍两个镜头。</p></div></div>
+      <div class="bound"><div class="bn">B</div><div><h4>手部动作不稳</h4><p>拆盒、拿取这类动作，个别帧手指会变形。俯拍、局部、快剪能藏住大半。</p></div></div>
+      <div class="bound"><div class="bn">C</div><div><h4>多段人声必然不一致</h4><p>每段独立生成，音色和电平都不同。调音量解决不了，只能整片重配一条。</p></div></div>
+      <div class="bound"><div class="bn">D</div><div><h4>不能承诺「完全复刻」</h4><p>结构可以 1:1，画面和声音做不到。知道边界在哪，才不会给客户瞎承诺。</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shead"><div class="sno">11</div><h2>一条片子，六步走完</h2><div class="note">我只做了一件事：定方向</div></div>
+    <div class="flow">
+      <div class="fstep">
+        <div class="num">01</div>
+        <h4>拆解</h4>
+        <p>自己上抖音选品、抓对标、拆结构</p>
+        <span class="tag">AI</span>
+      </div>
+      <div class="fsep"><svg width="30" height="10" viewBox="0 0 30 10" fill="none"><path d="M0 5h22M18 1l4 4-4 4" stroke="#d8452b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="fstep">
+        <div class="num">02</div>
+        <h4>首帧</h4>
+        <p>锁死人物和产品，后面才不飘</p>
+        <span class="tag">AI</span>
+      </div>
+      <div class="fsep"><svg width="30" height="10" viewBox="0 0 30 10" fill="none"><path d="M0 5h22M18 1l4 4-4 4" stroke="#d8452b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="fstep">
+        <div class="num">03</div>
+        <h4>生成</h4>
+        <p>图生视频，机器排队</p>
+        <span class="tag">AI</span>
+      </div>
+      <div class="fsep"><svg width="30" height="10" viewBox="0 0 30 10" fill="none"><path d="M0 5h22M18 1l4 4-4 4" stroke="#d8452b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="fstep">
+        <div class="num">04</div>
+        <h4>配音</h4>
+        <p>先合成，量出真实停顿</p>
+        <span class="tag">AI</span>
+      </div>
+      <div class="fsep"><svg width="30" height="10" viewBox="0 0 30 10" fill="none"><path d="M0 5h22M18 1l4 4-4 4" stroke="#d8452b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="fstep">
+        <div class="num">05</div>
+        <h4>剪辑</h4>
+        <p>按停顿排镜头、上字幕</p>
+        <span class="tag">AI</span>
+      </div>
+      <div class="fsep"><svg width="30" height="10" viewBox="0 0 30 10" fill="none"><path d="M0 5h22M18 1l4 4-4 4" stroke="#d8452b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="fstep">
+        <div class="num">06</div>
+        <h4>混音</h4>
+        <p>配乐与响度对齐</p>
+        <span class="tag">AI</span>
+      </div>
+    </div>
+    <div class="hooknote" style="margin-top:34px">
+      六步里动手的都是 AI——<b>连选品都是它自己上抖音翻的</b>。我只做了一件事：<b>定方向</b>。这一版<b>还没经过人工审片</b>，你看到的节奏就是 AI 自己跑出来的。
+    </div>
+  </section>
+
+  <footer>
+    <div>AI 自动化 · 圣诞雪人小屋案例 · 2026.12.02</div>
+    <div>工具 → 自动化 → 内容 → 成片</div>
+  </footer>
+</div>
+
+<div id="lightbox"><img alt=""><div class="lbhint">滚轮放大 · 双击复位 · Esc 关闭</div><div class="lbclose">关闭 ✕</div></div>
+
+<script>
+const T = [["anthropic", "Claude", "长文与代码，执行稳"], ["openai", "ChatGPT", "综合第一梯队"], ["gemini", "Gemini", "便宜快，超长上下文"], ["deepseek", "DeepSeek", "中文写作，极便宜"], ["doubao", "豆包", "修图与语音乐于动手"], ["yuanbao", "腾讯元宝", "微信生态"], ["kimi", "Kimi", "长文档、强搜索"], ["tongyi", "通义千问", "阿里生态直达"], ["gemini", "Nano Banana Pro", "改图不跑偏"], ["doubao", "豆包网页版", "出图、改图"], ["openai", "GPT Image", "指令听得最准"], ["kling", "可灵", "国内最稳的运镜"], ["tongyi", "通义万相", "中文海报与电商"], ["flux", "Flux", "开源可自部署"], ["sora", "Sora", "物理一致性标杆"], ["veo", "Veo", "带音轨，写实强"], ["hailuo", "海螺", "人物表演自然"], ["runway", "Runway", "剪辑与生成一体"], ["pika", "Pika", "轻量出片"], ["claudecode", "Claude Code", "在终端里自己动手"], ["openai", "Codex", "非交互跑长任务"], ["muse", "Muse", "自己开网页、打电话"], ["grokbot", "Grok Bot", "派活就干，实时强"], ["antigravity", "Antigravity", "谷歌的 Agent 环境"], ["cursor", "Cursor", "写代码的主场"], ["manus", "Manus", "交办一件完整的事"], ["coze", "扣子空间", "国内 Agent 编排"], ["feishu", "飞书智能伙伴", "长在文档和群里"], ["dingtalk", "钉钉 AI", "审批与流程里"], ["wecom", "企微 AI", "外部联系人场景"], ["notion", "Notion AI", "知识库问答"], ["dify", "Dify", "自己搭工作流"], ["n8n", "n8n", "跨系统串联"], ["miaoda", "妙搭", "一句话生成应用"], ["workbuddy", "WorkBuddy", "把你岗位的一条线串起来"], ["perplexity", "Perplexity", "带出处的答案"], ["metaso", "秘塔", "中文检索一把好手"], ["notebooklm", "NotebookLM", "资料变播客"], ["genspark", "Genspark", "自动跑完一份调研"], ["felo", "Felo", "跨语言搜索"], ["elevenlabs", "ElevenLabs", "配音最像人"], ["suno", "Suno", "整首歌能出"], ["xfyun", "讯飞", "转写与会议"], ["hailuo", "海螺语音", "情绪与语气"], ["fishaudio", "Fish Audio", "声音克隆"]];
+const CATS = [{"title": "① 问答与思考", "en": "ASK", "items": [{"logo": "anthropic", "name": "Claude", "role": "长文推理", "tag": ""}, {"logo": "openai", "name": "ChatGPT", "role": "综合第一梯队", "tag": ""}, {"logo": "grok", "name": "Grok", "role": "实时信息", "tag": "海外常用"}, {"logo": "doubao", "name": "豆包", "role": "日常问答", "tag": "国内常用"}, {"logo": "deepseek", "name": "DeepSeek", "role": "中文强、便宜", "tag": ""}, {"logo": "kimi", "name": "Kimi", "role": "长文档", "tag": ""}]}, {"title": "② 写材料", "en": "WRITE", "items": [{"logo": "doubao", "name": "豆包", "role": "写通知、改文案", "tag": "国内常用"}, {"logo": "deepseek", "name": "DeepSeek", "role": "公文与报告", "tag": ""}, {"logo": "anthropic", "name": "Claude", "role": "长稿不跑题", "tag": ""}, {"logo": "tongyi", "name": "通义千问", "role": "阿里生态", "tag": ""}, {"logo": "kimi", "name": "Kimi", "role": "读材料再写", "tag": ""}, {"logo": "notion", "name": "Notion AI", "role": "知识库写作", "tag": ""}]}, {"title": "③ 做图", "en": "IMAGE", "items": [{"logo": "doubao", "name": "豆包网页版", "role": "出图、改图", "tag": ""}, {"logo": "gemini", "name": "Nano Banana Pro", "role": "改图不跑偏", "tag": ""}, {"logo": "openai", "name": "GPT Image", "role": "听得最准", "tag": ""}, {"logo": "doubao", "name": "豆包", "role": "修图、去水印", "tag": ""}, {"logo": "tongyi", "name": "通义万相", "role": "中文海报", "tag": ""}, {"logo": "flux", "name": "Flux", "role": "开源可部署", "tag": ""}]}, {"title": "④ 做视频", "en": "VIDEO", "items": [{"logo": "kling", "name": "可灵", "role": "运镜口型最稳", "tag": "国内常用"}, {"logo": "doubao", "name": "豆包网页版", "role": "视频入口先确认可用", "tag": ""}, {"logo": "sora", "name": "Sora", "role": "一致性标杆", "tag": ""}, {"logo": "veo", "name": "Veo", "role": "带音轨", "tag": ""}, {"logo": "hailuo", "name": "海螺", "role": "人物自然", "tag": ""}, {"logo": "runway", "name": "Runway", "role": "剪辑一体", "tag": ""}]}, {"title": "⑤ 写代码", "en": "CODE", "items": [{"logo": "claudecode", "name": "Claude Code", "role": "终端里自己动手", "tag": "海外常用"}, {"logo": "openai", "name": "Codex", "role": "非交互跑长任务", "tag": "海外常用"}, {"logo": "cursor", "name": "Cursor", "role": "写代码主场", "tag": ""}, {"logo": "doubao", "name": "豆包", "role": "看代码、改脚本", "tag": ""}, {"logo": "coze", "name": "扣子", "role": "搭工作流", "tag": ""}]}, {"title": "⑥ 办公与自动化", "en": "WORKFLOW", "items": [{"logo": "workbuddy", "name": "WorkBuddy", "role": "串起岗位一条线", "tag": "国内常用"}, {"logo": "doubao", "name": "豆包工作", "role": "帮你操作电脑", "tag": "国内常用"}, {"logo": "muse", "name": "Muse", "role": "自己开网页、打电话", "tag": "海外常用"}, {"logo": "grokbot", "name": "Grok Bot", "role": "派活就干", "tag": ""}, {"logo": "antigravity", "name": "Antigravity", "role": "谷歌的 Agent 环境", "tag": "海外常用"}, {"logo": "feishu", "name": "飞书智能伙伴", "role": "文档与群", "tag": ""}, {"logo": "miaoda", "name": "妙搭", "role": "一句话出应用", "tag": ""}]}, {"title": "⑦ 语音与会议", "en": "VOICE", "items": [{"logo": "xfyun", "name": "讯飞", "role": "转写与会议", "tag": "国内常用"}, {"logo": "elevenlabs", "name": "ElevenLabs", "role": "配音最像人", "tag": ""}, {"logo": "hailuo", "name": "海螺语音", "role": "情绪语气", "tag": ""}, {"logo": "suno", "name": "Suno", "role": "整首歌", "tag": ""}, {"logo": "fishaudio", "name": "Fish Audio", "role": "声音克隆", "tag": ""}, {"logo": "feishu", "name": "飞书妙记", "role": "会议纪要", "tag": ""}]}];
+
+/* wall */
+const wall=document.getElementById('wall');
+const laneCount=7, per=Math.ceil(T.length/laneCount);
+for(let r=0;r<laneCount;r++){
+  const items=T.slice(r*per,(r+1)*per); if(!items.length) continue;
+  const lane=document.createElement('div'); lane.className='lane'+(r%2?' rev':'');
+  const track=document.createElement('div'); track.className='track';
+  track.innerHTML=items.map(([logo,name,role])=>
+    `<div class="chip${name==='WorkBuddy'?' key':''}">
+       <img src="assets/logos/${logo}.png" alt="" onerror="this.style.display='none'">
+       <span class="txt"><span class="name">${name}</span><span class="role">${role}</span></span></div>`).join('');
+  lane.appendChild(track); wall.appendChild(lane);
+}
+wall.querySelectorAll('.lane').forEach(lane=>{
+  const t=lane.querySelector('.track');
+  const base=t.innerHTML, baseW=t.scrollWidth||1;
+  const k=Math.max(2,Math.ceil(lane.clientWidth/baseW)+1);
+  t.innerHTML=base.repeat(k);
+  t.style.setProperty('--shift',(-100/k)+'%');
+  t.style.animationDuration=Math.max(28,Math.round((t.scrollWidth/k)/110))+'s';
+});
+
+/* categories */
+const catsEl=document.getElementById('cats');
+catsEl.innerHTML=CATS.map((c,i)=>{
+  const wide=(c.en==='WORKFLOW');
+  const rows=c.items.map(it=>`<div class="catrow">
+      <img src="assets/logos/${it.logo}.png" alt="" onerror="this.style.display='none'">
+      <b>${it.name}</b><span class="r">${it.role}</span>${it.tag?`<span class="bdg">${it.tag}</span>`:''}
+    </div>`).join('');
+  return `<div class="catcard${wide?' wide':''}">
+      <h3>${c.title}<span>${c.en}</span></h3>
+      <div class="rows">${rows}</div>
+    </div>`;
+}).join('');
+
+/* lightbox for the flow image */
+const lb=document.getElementById('lightbox');
+const lbImg=lb.querySelector('img');
+let zoom=1;
+function openZoom(src){ lbImg.src=src; zoom=1; lbImg.style.transform='scale(1)'; lb.classList.add('on'); document.body.classList.add('zoom-open'); }
+function closeZoom(){ lb.classList.remove('on'); document.body.classList.remove('zoom-open'); }
+function setZoom(z){ zoom=Math.max(1,Math.min(4,z)); lbImg.style.transform='scale('+zoom+')'; }
+document.querySelectorAll('[data-zoom], .flowimg').forEach(el=>{
+  el.addEventListener('click',e=>{ e.preventDefault(); openZoom(el.getAttribute('src')||el.src); });
+});
+lb.addEventListener('click',e=>{ if(e.target===lb || e.target.classList.contains('lbclose')) closeZoom(); });
+lb.addEventListener('wheel',e=>{ e.preventDefault(); setZoom(zoom + (e.deltaY<0?0.15:-0.15)); },{passive:false});
+lbImg.addEventListener('dblclick',()=>setZoom(1));
+addEventListener('keydown',e=>{ if(e.key==='Escape' && lb.classList.contains('on')) closeZoom(); });
+
+/* one video at a time */
+const all=[...document.querySelectorAll('video')];
+document.querySelectorAll('[data-video]').forEach(card=>{
+  const v=card.querySelector('video'), btn=card.querySelector('.play');
+  btn.addEventListener('click',()=>{
+    all.forEach(o=>{ if(o!==v){ o.pause(); o.controls=false; const c=o.closest('[data-video]'); if(c) c.classList.remove('playing'); }});
+    card.classList.add('playing'); v.controls=true; v.currentTime=0; v.play();
+  });
+  v.addEventListener('ended',()=>{ card.classList.remove('playing'); v.controls=false; });
+});
+
+/* presenter nav */
+const stops=[document.querySelector('.opener'),...document.querySelectorAll('section'),document.querySelector('.hero'),document.querySelector('footer')]
+  .sort((a,b)=>a.offsetTop-b.offsetTop);
+function go(i){ i=Math.max(0,Math.min(stops.length-1,i)); stops[i].scrollIntoView({behavior:'smooth',block:'start'}); }
+function nearest(){ const y=window.scrollY+40; let best=0; stops.forEach((el,i)=>{ if(el.offsetTop<=y) best=i; }); return best; }
+document.addEventListener('keydown',e=>{
+  if(document.body.classList.contains('zoom-open')) return;
+  if(e.metaKey||e.ctrlKey||e.altKey) return;
+  if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); go(nearest()+1); }
+  else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); go(nearest()-1); }
+  else if(e.key==='Home'){ e.preventDefault(); go(0); }
+  else if(e.key==='End'){ e.preventDefault(); go(stops.length-1); }
+});
+</script>
+</body>
+</html>

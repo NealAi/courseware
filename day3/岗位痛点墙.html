@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>岗位痛点墙</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--g:#01C886;--g2:#0EC8A9;--ink:#0C1F19;--sub:#5E726B;--line:rgba(1,168,116,.16);
+        --red:#E5493A;--amber:#D98200}
+  body{font-family:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;color:var(--ink);
+       background:linear-gradient(160deg,#FFFFFF 0%,#F3FBF7 45%,#EAF6FF 100%);min-height:100vh}
+  .wrap{max-width:560px;margin:0 auto;padding:28px 20px 60px}
+  .head{text-align:center;margin-bottom:22px}
+  .head .t{font-size:26px;font-weight:900;letter-spacing:-.01em}
+  .head .s{font-size:14px;color:var(--sub);margin-top:6px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;
+        box-shadow:0 14px 34px rgba(1,120,90,.10);margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:800;color:#017A5C;margin-bottom:6px}
+  input,select{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);
+        border-radius:12px;background:#FBFEFC;outline:none;color:var(--ink)}
+  input:focus,select:focus{border-color:var(--g);background:#fff}
+  .row{margin-bottom:14px}
+  .btn{width:100%;font:inherit;font-size:17px;font-weight:900;padding:15px;border-radius:12px;border:none;
+       cursor:pointer;color:#06231B;background:linear-gradient(90deg,var(--g2),var(--g))}
+  .btn:active{transform:scale(.985)}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:#017A5C;font-size:15px;padding:12px}
+  .ok{display:none;text-align:center;padding:26px 10px}
+  .ok .big{font-size:56px;line-height:1}
+  .ok .txt{font-size:20px;font-weight:900;margin-top:10px}
+  .ok .sub{font-size:14px;color:var(--sub);margin-top:8px}
+  .list{max-height:340px;overflow-y:auto}
+  .item{display:flex;justify-content:space-between;align-items:center;padding:11px 4px;
+        border-bottom:1px solid rgba(1,120,90,.08);font-size:15px}
+  .item .n{font-weight:800}
+  .item .d{font-size:12px;color:#8A9E97}
+  .cnt{display:flex;gap:18px;font-size:13px;color:var(--sub);margin-bottom:10px}
+  .cnt b{font-size:20px;color:var(--ink);display:block}
+  .hint{font-size:12px;color:#8A9E97;text-align:center;margin-top:12px;line-height:1.6}
+  .tabs{display:flex;gap:8px;margin-bottom:12px}
+  .tabs button{flex:1;font:inherit;font-size:14px;font-weight:800;padding:10px;border-radius:10px;cursor:pointer;
+        background:#fff;border:1px solid var(--line);color:#5E726B}
+  .tabs button.on{background:linear-gradient(90deg,var(--g2),var(--g));color:#06231B;border-color:transparent}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="t">🙋 你岗位上，最烦的是哪件事？</div>
+    <div class="s" id="meta">2026-11-01 · 海珠区人社局 WorkBuddy 培训</div>
+  </div>
+
+  <div id="formView">
+    <div class="card">
+      <div class="row">
+        <label>👤 姓名</label>
+        <input id="name" placeholder="请输入真实姓名" autocomplete="off">
+      </div>
+      <div class="row">
+        <label>🏢 单位 / 部门</label>
+        <input id="dept" placeholder="例：南方电力技术工程 · 安全监察部" autocomplete="off">
+      </div>
+      <div class="row">
+        <label>💼 岗位</label>
+        <select id="role">
+          <option value="">请选择</option>
+          <option>安全监察</option><option>施工/项目</option><option>资料员</option>
+          <option>造价/预算</option><option>物资/采购</option><option>财务/会计</option>
+          <option>行政/综合</option><option>工会/宣传</option><option>其他</option>
+        </select>
+      </div>
+      <div class="row">
+        <label>😩 最烦的一件事（一句话就行）</label>
+        <input id="pain" placeholder="例：月底汇总要手工抄五张表">
+      </div>
+      <button class="btn" id="submit">📌 贴到墙上</button>
+    </div>
+    <div class="hint">数据只保存在这台设备的浏览器里，不会上传到任何服务器。<br>正式使用请把数据接后端或导出后归档。</div>
+  </div>
+
+  <div id="okView" class="card ok">
+    <div class="big">✓</div>
+    <div class="txt">🎉 已经贴到墙上了</div>
+    <div class="sub" id="okInfo"></div>
+    <div style="margin-top:18px"><button class="btn ghost" id="again">帮别人签一个</button></div>
+  </div>
+
+  <div id="adminView" style="display:none">
+    <div class="card">
+      <div class="cnt">
+        <div><b id="cAll">0</b>条痛点</div>
+        <div><b id="cDept">0</b>个岗位</div>
+      </div>
+      <div class="list" id="list"></div>
+      <div style="margin-top:14px;display:flex;gap:10px">
+        <button class="btn ghost" id="export">📤 导出 CSV</button>
+        <button class="btn ghost" id="clear">🗑 清空</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" style="margin-top:16px">
+    <button class="on" id="tabSign">📝 我要贴</button>
+    <button id="tabAdmin">🧱 看这面墙</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const K = 'painwall_v1';
+  const $ = id => document.getElementById(id);
+  const today = new Date();
+  $('meta').textContent = today.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'}) + ' · 海珠区人社局 WorkBuddy 培训';
+
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem(K) || '[]'); } catch(e) { rows = []; }
+  const save = () => { try{ localStorage.setItem(K, JSON.stringify(rows)); }catch(e){} };
+
+  function renderList(){
+    const list = $('list'); list.innerHTML = '';
+    [...rows].reverse().forEach(r => {
+      const d = document.createElement('div'); d.className='item';
+      const EMO={'安全监察':'🦺','施工项目':'🏗','资料员':'📚','造价预算':'🧮','物资采购':'📦','财务会计':'💰','行政综合':'🗂','工会宣传':'📣'};
+      d.innerHTML = '<div style="flex:1"><div class="n">'+(EMO[r.role]||'💬')+' '+(r.pain||'')+'</div>'+
+                    '<div class="d">'+(r.role||'')+' · '+(r.dept||'')+'</div></div>'+
+                    '<div class="d" style="margin-left:10px">'+r.time+'</div>';
+      list.appendChild(d);
+    });
+    $('cAll').textContent = rows.length;
+    $('cDept').textContent = new Set(rows.map(r=>r.role)).size;
+  }
+
+  function show(v){
+    $('formView').style.display = v==='form'?'block':'none';
+    $('okView').style.display = v==='ok'?'block':'none';
+    $('adminView').style.display = v==='admin'?'block':'none';
+    $('tabSign').classList.toggle('on', v!=='admin');
+    $('tabAdmin').classList.toggle('on', v==='admin');
+    if(v==='admin') renderList();
+  }
+
+  $('submit').onclick = () => {
+    const name = $('name').value.trim();
+    const dept = $('dept').value.trim();
+    const role = $('role').value;
+    const pain = $('pain').value.trim();
+    if(!name){ alert('请填姓名'); return; }
+    if(!role){ alert('请选岗位'); return; }
+    if(!pain){ alert('写一句最烦的事'); return; }
+    const t = new Date();
+    const time = String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    rows.push({name, dept, role, pain, time});
+    save();
+    $('okInfo').textContent = name + ' · ' + role;
+    $('name').value=''; $('dept').value=''; $('pain').value='';
+    show('ok');
+  };
+
+  $('again').onclick = () => show('form');
+  $('tabSign').onclick = () => show('form');
+  $('tabAdmin').onclick = () => show('admin');
+
+  $('export').onclick = () => {
+    const head=['姓名','单位/部门','岗位','最烦的一件事','时间'];
+    const csv='﻿'+[head,...rows.map(r=>[r.name,r.dept,r.role,r.pain,r.time])]
+      .map(r=>r.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    a.download='岗位痛点墙.csv'; a.click();
+  };
+
+  $('clear').onclick = () => {
+    if(!confirm('确定清空整面墙？')) return;
+    rows=[]; save(); renderList();
+  };
+
+  if(rows.length && !localStorage.getItem(K+'_seen')){ localStorage.setItem(K+'_seen','1'); show('admin'); }
+  else show('form');
+})();
+</script>
+</body>
+</html>

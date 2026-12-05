@@ -1,0 +1,291 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二天 · 把活交出去</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;background:#08120E;color:#fff}
+#bar{position:fixed;top:0;left:0;right:0;height:4px;z-index:50;background:rgba(255,255,255,.06)}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0EC8A9,#01C886)}
+#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:50;background:rgba(8,18,14,.82);
+ backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.10);border-radius:99px;padding:8px 20px;
+ font-size:13px;color:#9FB3AB;letter-spacing:.04em}
+#toc{transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+#toc{position:fixed;left:0;top:0;bottom:0;width:300px;overflow-y:auto;z-index:60;
+ background:linear-gradient(180deg,#0B1714,#08120E);border-right:1px solid rgba(14,200,169,.16);
+ padding:26px 16px 80px}
+#toc a{display:block;text-decoration:none;border-radius:10px;padding:7px 12px;margin:2px 0;
+ transition:.16s;font-size:14px;color:#8FA8A0}
+#toc a:hover{background:rgba(14,200,169,.10);color:#CFF0E5}
+#toc a.t1{font-size:13px;letter-spacing:.16em;color:#0EC8A9;font-weight:900;margin-top:18px;
+ border-left:3px solid #0EC8A9;border-radius:0 10px 10px 0;padding-left:10px}
+#toc a.t2{padding-left:16px}
+#toc a.active{background:rgba(14,200,169,.16);color:#EAFFF7;box-shadow:inset 3px 0 0 #01C886}
+main{max-width:none;margin:0 0 0 300px;padding:0 0 120px;transition:margin-left .32s cubic-bezier(.2,.8,.3,1)}
+body.navhide #toc{transform:translateX(-100%)}
+body.navhide main{margin-left:0}
+#navtoggle{position:fixed;left:306px;top:14px;z-index:70;width:40px;height:40px;border-radius:12px;cursor:pointer;
+ border:1px solid rgba(14,200,169,.28);background:rgba(8,18,14,.82);color:#0EC8A9;font-size:17px;
+ backdrop-filter:blur(8px);transition:left .32s cubic-bezier(.2,.8,.3,1),background .2s}
+#navtoggle:hover{background:rgba(14,200,169,.18)}
+body.navhide #navtoggle{left:14px}
+#cover{position:relative;height:100vh;display:grid;grid-template-columns:minmax(520px,1.05fr) minmax(420px,.95fr);
+ align-items:center;gap:40px;overflow:hidden;cursor:pointer;padding:0 84px}
+#cover .orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+#cover .o1{width:620px;height:620px;right:-160px;top:-180px;background:rgba(14,200,169,.30)}
+#cover .o2{width:480px;height:480px;right:160px;bottom:-220px;background:rgba(255,227,85,.14)}
+#cover .left{display:flex;flex-direction:column;justify-content:space-between;height:100%;
+ align-items:flex-start;position:relative;z-index:2;padding:58px 0 46px}
+#cover .mid{display:flex;align-items:center;justify-content:center;flex:1;width:100%}
+#cover .foot{display:flex;flex-direction:column;gap:16px}
+#cover .brand{display:flex;align-items:center;gap:12px;position:relative;z-index:2;margin-bottom:14px}
+#cover .lg{width:76px;height:76px;border-radius:20px;background:#fff;display:flex;align-items:center;
+ justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#cover .lg img{width:50px;height:50px;object-fit:contain}
+#cover .wm{font-size:31px;font-weight:900;color:#fff}
+#cover .hb{font-size:16px;letter-spacing:.18em;color:#7ED9C2;font-weight:800;
+ border-left:1px solid rgba(255,255,255,.18);padding-left:12px}
+#cover h1{position:relative;z-index:2;white-space:nowrap;font-size:clamp(88px,8.2vw,152px);font-weight:900;letter-spacing:-.05em;line-height:1.03;color:#fff}
+#cover h1 em{font-style:normal;background:linear-gradient(180deg,#0EC8A9,#01C886 55%,#FFE355);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+#cover .who{position:absolute;right:84px;bottom:64px;z-index:3;font-size:46px;font-weight:900;color:#EAFBF5}
+#cover .who span{color:#0EC8A9;margin-left:10px;font-size:32px;font-weight:800}
+#cover .hint{position:relative;z-index:2;font-size:14px;letter-spacing:.24em;color:#6E877F;
+ font-weight:700;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+#cover .rightside{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;height:100%}
+#cover .ringbox{position:relative;width:340px;height:340px;
+ animation:drift 22s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes drift{
+ 0%{transform:translate(0,0) scale(1)}
+ 18%{transform:translate(-46px,-34px) scale(1.04)}
+ 36%{transform:translate(34px,-58px) scale(.97)}
+ 54%{transform:translate(58px,26px) scale(1.05)}
+ 72%{transform:translate(-30px,48px) scale(.98)}
+ 88%{transform:translate(-58px,-8px) scale(1.02)}
+ 100%{transform:translate(0,0) scale(1)}}
+#cover .r{position:absolute;border-radius:50%;pointer-events:none}
+#cover .r1{inset:0;border:1px solid rgba(14,200,169,.30);animation:spin 46s linear infinite}
+#cover .r1::before{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;
+ background:#0EC8A9;box-shadow:0 0 18px #0EC8A9;transform:translateX(-50%)}
+#cover .r2{inset:52px;border:1px dashed rgba(14,200,169,.22);animation:spin 30s linear infinite reverse}
+#cover .r2::after{content:'';position:absolute;left:50%;bottom:-3px;width:6px;height:6px;border-radius:50%;
+ background:#FFE355;box-shadow:0 0 14px #FFE355;transform:translateX(-50%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cover .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;
+ border-radius:50%;background:radial-gradient(circle,rgba(14,200,169,.20),transparent 70%);
+ display:flex;align-items:center;justify-content:center;animation:breathe 5s ease-in-out infinite}
+#cover .core img{width:96px;height:96px;opacity:.95;filter:drop-shadow(0 14px 30px rgba(1,200,134,.45))}
+@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+#cover .agenda{display:flex;flex-direction:column;gap:12px;width:100%;max-width:440px}
+#cover .ag{display:flex;align-items:center;gap:14px;padding:13px 18px;border-radius:14px;
+ background:rgba(255,255,255,.045);border:1px solid rgba(14,200,169,.18);backdrop-filter:blur(6px)}
+#cover .ag b{font-size:15px;font-weight:900;color:#0EC8A9;letter-spacing:.1em}
+#cover .ag span{font-size:17px;color:#CFE3DC;font-weight:700}
+#cover .band{position:absolute;left:0;right:0;bottom:0;height:10px;
+ background:linear-gradient(90deg,#0EC8A9 0%,#01C886 55%,#FFE355 100%)}
+
+
+#start{position:relative;z-index:2;margin-top:16px;font-family:inherit;font-size:19px;font-weight:900;
+ padding:15px 40px;border-radius:99px;border:none;cursor:pointer;color:#06231B;
+ background:linear-gradient(90deg,#0EC8A9,#01C886);box-shadow:0 16px 40px rgba(1,200,134,.38);transition:.2s}
+#start:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 24px 54px rgba(1,200,134,.55)}
+.mod{margin:70px 0 26px;display:flex;align-items:center;gap:16px;padding:0 clamp(14px,1.4vw,26px)}
+.mod span{font-size:13px;letter-spacing:.28em;color:#0EC8A9;font-weight:800}
+.mod h2{font-size:30px;font-weight:900;letter-spacing:-.02em}
+.mod::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(14,200,169,.5),transparent)}
+.sec{margin:34px 0 10px;display:flex;align-items:baseline;gap:12px;padding:0 clamp(14px,1.4vw,26px)}
+.sec .n{font-size:13px;font-weight:900;color:#01C886;letter-spacing:.12em}
+.sec h3{font-size:19px;font-weight:800;color:#DDEAE5}
+figure{margin:10px 0 26px;border-radius:0;overflow:hidden;background:#0E1A16;
+ box-shadow:0 20px 50px rgba(0,0,0,.45);opacity:0;transform:translateY(24px);
+ transition:opacity .6s cubic-bezier(.2,.8,.3,1),transform .6s cubic-bezier(.2,.8,.3,1)}
+figure.in{opacity:1;transform:none}
+figure img{display:block;width:100%;cursor:zoom-in;transition:transform .25s cubic-bezier(.2,.8,.3,1),filter .25s}
+figure{position:relative;transform-style:preserve-3d;will-change:transform}
+figure::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
+ background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(14,200,169,.22),transparent 60%);
+ opacity:0;transition:opacity .3s}
+figure:hover::after{opacity:1}
+figure:hover{box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(14,200,169,.45)}
+figure:hover img{transform:scale(1.03);filter:brightness(1.06) saturate(1.05)}
+#lb{position:fixed;inset:0;background:rgba(3,10,8,.96);display:none;align-items:center;justify-content:center;z-index:100;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-width:96%;max-height:96%;border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+figure{position:relative;transform-style:preserve-3d;will-change:transform}
+figure::after{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;
+ background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(14,200,169,.22),transparent 60%);
+ opacity:0;transition:opacity .3s}
+figure:hover::after{opacity:1}
+figure:hover{box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(14,200,169,.45)}
+figure:hover img{transform:scale(1.03);filter:brightness(1.06) saturate(1.05)}
+.fbox{margin:10px 0 26px;border-radius:18px;background:#0E1A16;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.fld{position:relative;height:720px;border-radius:12px;overflow:hidden;
+ background:radial-gradient(circle at 50% 50%,rgba(14,200,169,.10),transparent 60%)}
+.fchip{position:absolute;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#22322C;
+ border-radius:12px;padding:8px 14px;font-size:17px;font-weight:800;cursor:pointer;white-space:nowrap;
+ box-shadow:0 10px 24px rgba(0,0,0,.35);transition:background .2s,box-shadow .2s,transform .12s;
+ will-change:transform}
+.fchip img{width:20px;height:20px}
+.fchip:hover{background:#EAFFF7;box-shadow:0 16px 34px rgba(14,200,169,.4);z-index:6}
+.fchip.sel{background:linear-gradient(90deg,#0EC8A9,#01C886);color:#06231B;
+ box-shadow:0 18px 40px rgba(1,200,134,.55);z-index:7}
+.finfo{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:80%;text-align:center;
+ background:rgba(8,18,14,.86);border:1px solid rgba(14,200,169,.28);border-radius:14px;padding:12px 22px;
+ backdrop-filter:blur(8px);z-index:9;pointer-events:none}
+.finfo b{display:block;font-size:20px;color:#0EC8A9}
+.finfo span{display:block;font-size:15px;color:#A9C2BA;margin-top:4px}
+.ibox{margin:10px 0 26px;border-radius:18px;background:#0E1A16;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.ibtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.ib{font-family:inherit;font-size:17px;font-weight:900;padding:10px 20px;border-radius:99px;cursor:pointer;
+ background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#CFE3DC}
+.ib.on{background:linear-gradient(90deg,#0EC8A9,#01C886);color:#06231B;border-color:transparent}
+.ip{display:none;background:rgba(255,255,255,.04);border-radius:14px;padding:16px 24px}
+.ip.on{display:block}
+.ip li{font-size:19px;line-height:1.9;color:#DDEAE5}
+#spot{position:fixed;left:0;top:0;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:1;
+ transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(14,200,169,.13),transparent 62%);
+ opacity:0;transition:opacity .3s;mix-blend-mode:screen}
+#spot.on{opacity:1}
+.linkrow{margin:6px 0 26px;display:flex;justify-content:center}
+.linkrow a{display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;
+ background:rgba(14,200,169,.10);border:1px solid rgba(14,200,169,.35);border-radius:99px;
+ padding:12px 30px;color:#0EC8A9;font-size:17px;font-weight:900;transition:.2s}
+.linkrow a span{font-size:12px;color:#7EA79A;font-weight:700;letter-spacing:.06em}
+.linkrow a:hover{background:rgba(14,200,169,.2);transform:translateY(-2px);
+ box-shadow:0 14px 30px rgba(1,200,134,.25)}
+@media print{#toc{display:none}main{margin:0}body{background:#fff}#hud,#bar{display:none}figure{box-shadow:none;page-break-inside:avoid}}
+</style></head><body>
+<div id="spot"></div>
+<div id="bar"><i></i></div>
+<button id="navtoggle" title="收起/展开大纲">☰</button>
+<nav id="toc"><a class="t1" href="#m1">模块一 · 先看清全局</a><a class="t2" href="#s1">1.0 自我介绍</a><a class="t2" href="#s2">1.1 南投集团：13 个智能体</a><a class="t2" href="#s3">1.1 深圳港：数天 → 10 分钟</a><a class="t2" href="#s4">1.1 鲁信：1 小时 → 数分钟</a><a class="t2" href="#s5">1.1 天威：招投标 90% 自动化</a><a class="t2" href="#s6">1.2 先算笔账：1 元 AI 成本</a><a class="t2" href="#s7">1.2 Grok 是什么</a><a class="t2" href="#s8">1.3 先看没有分类的</a><a class="t2" href="#s9">1.3 再看分好类的</a><a class="t2" href="#s10">1.4 前五类 vs 最后一类</a><a class="t2" href="#s11">1.5 为什么是 WorkBuddy</a><a class="t2" href="#s12">1.6 它和豆包工作差在哪</a><a class="t2" href="#s13">1.7 安全</a><a class="t2" href="#s14">1.8 你们卡在同几件事上</a><a class="t2" href="#s15">1.9 认识界面</a><a class="t2" href="#s16">1.10 专家 · 技能 · 连接器</a><a class="t2" href="#s17">1.11 配置：能连什么，连不上怎么办</a><a class="t2" href="#s18">1.12 模型之间的差异</a><a class="t1" href="#m2">模块二 · 怎么跟它说话</a><a class="t2" href="#s19">2.0 今天用到的材料（整包下载）</a><a class="t2" href="#s20">2.1 跟 AI 对话，就四个动作</a><a class="t2" href="#s21">2.2 你是大脑，它是手</a><a class="t2" href="#s22">2.3 产品思维四问</a><a class="t2" href="#s23">2.4 选哪件活交给它</a><a class="t2" href="#s24">2.5 演示：163 邮箱收作业</a><a class="t2" href="#s25">2.6 实操〇：建一个定时任务（知识星球日报）</a><a class="t2" href="#s26">2.7 周例会 → 纪要 + 行动表</a><a class="t2" href="#s27">2.8 打开成果，先查三处</a><a class="t2" href="#s28">2.9 专家 · 技能 · 连接器 · 定时任务</a><a class="t2" href="#s29">2.10 建一位岗位专家</a><a class="t1" href="#m3">模块三 · 下午实操（先建库，再干活）</a><a class="t2" href="#s30">3.0 下午八个实操，先建库再干活</a><a class="t2" href="#s31">3.1 先建知识库（知识沉淀）</a><a class="t2" href="#s32">3.2 招标 → 评分点对照表</a><a class="t2" href="#s33">3.3 安全检查 → 整改通知单 + 台账</a><a class="t2" href="#s34">3.4 飞书记录 → 日报 / 周报</a><a class="t2" href="#s35">3.5 一次素材，三样产出</a><a class="t2" href="#s36">3.6 黄鹤楼 PPT，怎么改到能上会</a><a class="t2" href="#s37">3.7 你自己的工作台（流程与项目）</a><a class="t1" href="#m4">模块四 · 收口</a><a class="t2" href="#s38">4.1 今日总结</a></nav>
+<main><section id="cover">
+ <div class="orb o1"></div><div class="orb o2"></div>
+ <div class="left">
+   <div class="brand"><span class="lg"><img src="海报/logos/workbuddy-app.png" alt=""></span>
+     <span class="wm">WorkBuddy</span><span class="hb">应用专题培训</span></div>
+   <div class="mid"><h1>把活<em>交给 AI</em></h1></div>
+   <div class="foot">
+     <div class="hint">点任意处进入</div>
+   </div>
+ </div>
+ <div class="rightside">
+   <div class="ringbox"><div class="r r1"></div><div class="r r2"></div>
+     <div class="core"><img src="海报/logos/workbuddy.svg" alt=""></div></div>
+
+ </div>
+ <div class="who">魏飞龙 <span>Neal</span></div>
+ <div class="band"></div>
+</section><div class="mod" id="m1"><h2>模块一 · 先看清全局</h2></div><div class="sec" id="s1"><div class="n">1.0</div><h3>自我介绍</h3></div><figure><img src="海报/讲师海报-已修正.png" alt=""></figure><div class="sec" id="s2"><div class="n">1.1</div><h3>南投集团：13 个智能体</h3></div><figure><img src="海报/AI-12a-南投.png" alt=""></figure><div class="sec" id="s3"><div class="n">1.1</div><h3>深圳港：数天 → 10 分钟</h3></div><figure><img src="海报/AI-12b-深圳港.png" alt=""></figure><div class="sec" id="s4"><div class="n">1.1</div><h3>鲁信：1 小时 → 数分钟</h3></div><figure><img src="海报/AI-12c-鲁信.png" alt=""></figure><div class="sec" id="s5"><div class="n">1.1</div><h3>天威：招投标 90% 自动化</h3></div><figure><img src="海报/AI-12d-天威.png" alt=""></figure><div class="sec" id="s6"><div class="n">1.2</div><h3>先算笔账：1 元 AI 成本</h3></div><figure><img src="海报/AI-22-AI成本72倍.png" alt=""></figure><div class="sec" id="s7"><div class="n">1.2</div><h3>Grok 是什么</h3></div><figure><img src="海报/AI-18-Grok是什么.png" alt=""></figure><div class="linkrow"><a href="https://grok.com" target="_blank" rel="noopener">Grok 官网<span>https://grok.com</span></a></div><div class="sec" id="s8"><div class="n">1.3</div><h3>先看没有分类的</h3></div><div class="fbox"><div class="fld" id="fld"><div class="fchip" style="left:4.0%;top:9.5%" data-name="ChatGPT" data-desc="问答、写作、翻译"><img src="海报/logos/openai.svg">ChatGPT</div><div class="fchip" style="left:21.8%;top:7.8%" data-name="Gemini" data-desc="长文阅读、多模态"><img src="海报/logos/gemini-color.svg">Gemini</div><div class="fchip" style="left:34.3%;top:10.3%" data-name="Claude" data-desc="长文写作、代码"><img src="海报/logos/claude-color.svg">Claude</div><div class="fchip" style="left:52.8%;top:8.1%" data-name="豆包" data-desc="中文问答、日常聊天"><img src="海报/logos/doubao-color.svg">豆包</div><div class="fchip" style="left:66.0%;top:5.9%" data-name="Kimi" data-desc="长文阅读、查资料"><img src="海报/logos/kimi-color.svg">Kimi</div><div class="fchip" style="left:78.0%;top:7.0%" data-name="Grok" data-desc="实时信息、能联网"><img src="海报/logos/grok.svg">Grok</div><div class="fchip" style="left:6.5%;top:24.6%" data-name="Midjourney" data-desc="出图、改图"><img src="海报/logos/midjourney.svg">Midjourney</div><div class="fchip" style="left:22.8%;top:25.9%" data-name="即梦" data-desc="出图、出视频"><img src="海报/logos/jimeng-color.svg">即梦</div><div class="fchip" style="left:34.4%;top:24.3%" data-name="可灵" data-desc="出视频"><img src="海报/logos/kling-color.svg">可灵</div><div class="fchip" style="left:54.0%;top:29.9%" data-name="Sora" data-desc="出视频片段"><img src="海报/logos/sora-color.svg">Sora</div><div class="fchip" style="left:68.3%;top:28.9%" data-name="Runway" data-desc="出视频、剪辑"><img src="海报/logos/runway.svg">Runway</div><div class="fchip" style="left:78.2%;top:26.6%" data-name="Perplexity" data-desc="带来源的深度检索"><img src="海报/logos/perplexity-color.svg">Perplexity</div><div class="fchip" style="left:6.0%;top:44.9%" data-name="NotebookLM" data-desc="读文档、做研究"><img src="海报/logos/notebooklm.svg">NotebookLM</div><div class="fchip" style="left:23.7%;top:46.9%" data-name="ElevenLabs" data-desc="配音、克隆音色"><img src="海报/logos/elevenlabs.svg">ElevenLabs</div><div class="fchip" style="left:33.9%;top:50.5%" data-name="Suno" data-desc="作曲、配乐"><img src="海报/logos/suno.svg">Suno</div><div class="fchip" style="left:48.7%;top:51.4%" data-name="WorkBuddy" data-desc="读你电脑、交成品"><img src="海报/logos/workbuddy.svg">WorkBuddy</div><div class="fchip" style="left:65.7%;top:48.4%" data-name="豆包工作" data-desc="替你干活（飞书）"><img src="海报/logos/doubao-color.svg">豆包工作</div><div class="fchip" style="left:80.1%;top:47.9%" data-name="Grok Bot" data-desc="替你干活（云端）">Grok Bot</div><div class="finfo" id="finfo"><b>点一个 logo</b><span>看它是干什么的</span></div></div></div><div class="sec" id="s9"><div class="n">1.3</div><h3>再看分好类的</h3></div><figure><img src="海报/AI-01-六类工具.png" alt=""></figure><div class="sec" id="s10"><div class="n">1.4</div><h3>前五类 vs 最后一类</h3></div><figure><img src="海报/AI-13-两类之差.png" alt=""></figure><div class="sec" id="s11"><div class="n">1.5</div><h3>为什么是 WorkBuddy</h3></div><figure><img src="海报/AI-14-四家对比.png" alt=""></figure><figure><img src="海报/AI-04-为什么是它.png" alt=""></figure><div class="linkrow"><a href="https://www.workbuddy.cn" target="_blank" rel="noopener">WorkBuddy 官网<span>https://www.workbuddy.cn</span></a></div><div class="sec" id="s12"><div class="n">1.6</div><h3>它和豆包工作差在哪</h3></div><figure><img src="海报/AI-15-vs豆包工作.png" alt=""></figure><div class="sec" id="s13"><div class="n">1.7</div><h3>安全</h3></div><figure><img src="海报/AI-07-安全四层.png" alt=""></figure><figure><img src="海报/AI-33-单位不让用怎么办.png" alt=""></figure><div class="sec" id="s14"><div class="n">1.8</div><h3>你们卡在同几件事上</h3></div><div class="ibox"><div class="ibtns"><button class="ib on" data-i="0">制造 · 工程</button><button class="ib" data-i="1">电商 · 零售</button><button class="ib" data-i="2">外贸 · 物流</button><button class="ib" data-i="3">文化 · 传媒</button><button class="ib" data-i="4">专业 · 服务</button><button class="ib" data-i="5">科技 · 研发</button></div><div class="ip on" data-i="0"><ul><li>数据散在 Excel 和微信</li><li>进度和异常靠人盯</li><li>标书靠人翻条款</li><li>工艺经验在老师傅脑子里</li><li>ERP 和小工单对不上</li></ul></div><div class="ip" data-i="1"><ul><li>竞品价格靠手抄</li><li>直播复盘靠回放</li><li>多平台订单分散</li><li>客服话术不统一</li><li>素材库一团乱</li></ul></div><div class="ip" data-i="2"><ul><li>物流节点靠问</li><li>询盘靠人筛</li><li>报关单据重复填</li><li>报价版本满天飞</li><li>客户档案散落</li></ul></div><div class="ip" data-i="3"><ul><li>爆款靠感觉</li><li>经营数据靠周报</li><li>商单跟进靠微信</li><li>文案产能不够</li><li>风格靠人带</li></ul></div><div class="ip" data-i="4"><ul><li>公开信息靠搜</li><li>商机链路断点</li><li>沟通记录不沉淀</li><li>文书反复改</li><li>案例不复用</li></ul></div><div class="ip" data-i="5"><ul><li>竞品调研靠人</li><li>研发流程靠催</li><li>线索管理靠表</li><li>Demo 做得慢</li><li>售前方案重复写</li></ul></div></div><figure><img src="海报/AI-08-卡在同几件事.png" alt=""></figure><div class="sec" id="s15"><div class="n">1.9</div><h3>认识界面</h3></div><figure><img src="实操截图/01-挂载工作空间.png" alt=""></figure><div class="sec" id="s16"><div class="n">1.10</div><h3>专家 · 技能 · 连接器</h3></div><figure><img src="海报/AI-09-专家技能连接器.png" alt=""></figure><div class="sec" id="s17"><div class="n">1.11</div><h3>配置：能连什么，连不上怎么办</h3></div><figure><img src="海报/AI-23-配置连接.png" alt=""></figure><figure><img src="海报/AI-26-豆包账号连飞书.png" alt=""></figure><figure><img src="海报/AI-30-163邮箱怎么连.png" alt=""></figure><div class="sec" id="s18"><div class="n">1.12</div><h3>模型之间的差异</h3></div><figure><img src="海报/AI-11-模型差异.png" alt=""></figure><figure><img src="海报/AI-02-SuperCLUE榜.png" alt=""></figure><div class="linkrow"><a href="https://www.superclueai.com" target="_blank" rel="noopener">SuperCLUE 中文大模型榜<span>https://www.superclueai.com</span></a></div><div class="mod" id="m2"><h2>模块二 · 怎么跟它说话</h2></div><div class="sec" id="s19"><div class="n">2.0</div><h3>今天用到的材料（整包下载）</h3></div><div class="linkrow"><a class="dl" href="材料包-全部.zip" download>材料包 · 全部案例（南岭项目 + 周报 + PPT + 工作台）<span>点击下载 · 材料包-全部.zip</span></a></div><div class="sec" id="s20"><div class="n">2.1</div><h3>跟 AI 对话，就四个动作</h3></div><figure><img src="海报/W-12-跟AI对话四个动作.png" alt=""></figure><div class="sec" id="s21"><div class="n">2.2</div><h3>你是大脑，它是手</h3></div><figure><img src="海报/AI-03-你是大脑它是手.png" alt=""></figure><div class="sec" id="s22"><div class="n">2.3</div><h3>产品思维四问</h3></div><figure><img src="海报/AI-06-产品思维四问.png" alt=""></figure><div class="sec" id="s23"><div class="n">2.4</div><h3>选哪件活交给它</h3></div><figure><img src="海报/W-02-选活四条件.png" alt=""></figure><div class="sec" id="s24"><div class="n">2.5</div><h3>演示：163 邮箱收作业</h3></div><figure><img src="海报/C-08-邮箱整理.png" alt=""></figure><figure><img src="海报/AI-29-邮箱整理链路.png" alt=""></figure><div class="linkrow"><a class="dl" href="成果样例/学员作业提交情况-样例.xlsx" download>成品样例 · 学员作业提交情况汇总<span>点击下载 · 成果样例/学员作业提交情况-样例.xlsx</span></a></div><div class="linkrow"><a href="https://lcnk66td9s9k.feishu.cn/docx/I0SRdha4Ao27FlxtNfncg5ntnWg" target="_blank" rel="noopener">飞书文档 · 女院学生作业汇总（10.13–10.18）<span>https://lcnk66td9s9k.feishu.cn/docx/I0SRdha4Ao27FlxtNfncg5ntnWg</span></a></div><div class="linkrow"><a href="https://lcnk66td9s9k.feishu.cn/docx/DNcrd5yCAoC3h3x8uAdc89fmnte" target="_blank" rel="noopener">飞书文档 · 女院学生作业汇总（10.19–10.21）<span>https://lcnk66td9s9k.feishu.cn/docx/DNcrd5yCAoC3h3x8uAdc89fmnte</span></a></div><div class="linkrow"><a href="https://lcnk66td9s9k.feishu.cn/docx/GoPAdlBUrouCIbxw8yZcgvXsn4p" target="_blank" rel="noopener">飞书文档 · 达人建联作业汇总与点评（10.22）<span>https://lcnk66td9s9k.feishu.cn/docx/GoPAdlBUrouCIbxw8yZcgvXsn4p</span></a></div><div class="sec" id="s25"><div class="n">2.6</div><h3>实操〇：建一个定时任务（知识星球日报）</h3></div><figure><img src="海报/C-09-知识星球.png" alt=""></figure><figure><img src="海报/AI-31-知识星球日报.png" alt=""></figure><figure><img src="海报/AI-28-定时任务三件事.png" alt=""></figure><div class="sec" id="s26"><div class="n">2.7</div><h3>周例会 → 纪要 + 行动表</h3></div><figure><img src="海报/C-03-纪要.png" alt=""></figure><div class="linkrow"><a class="dl" href="案例素材/南岭项目/01-周例会记录-20261024.docx" download>材料 1：周例会记录<span>点击下载 · 案例素材/南岭项目/01-周例会记录-20261024.docx</span></a></div><div class="linkrow"><a class="dl" href="案例素材/南岭项目/02-会议纪要模板.docx" download>材料 2：会议纪要模板<span>点击下载 · 案例素材/南岭项目/02-会议纪要模板.docx</span></a></div><figure><img src="海报/R-01-成果-会议纪要.png" alt=""></figure><div class="sec" id="s27"><div class="n">2.8</div><h3>打开成果，先查三处</h3></div><figure><img src="海报/W-03-查三处.png" alt=""></figure><div class="sec" id="s28"><div class="n">2.9</div><h3>专家 · 技能 · 连接器 · 定时任务</h3></div><figure><img src="海报/AI-09-专家技能连接器.png" alt=""></figure><div class="sec" id="s29"><div class="n">2.10</div><h3>建一位岗位专家</h3></div><figure><img src="实操截图/25-专家建成-严守住.png" alt=""></figure><div class="mod" id="m3"><h2>模块三 · 下午实操（先建库，再干活）</h2></div><div class="sec" id="s30"><div class="n">3.0</div><h3>下午八个实操，先建库再干活</h3></div><figure><img src="海报/AI-32-下午实操总览.png" alt=""></figure><figure><img src="海报/AI-20-六类活.png" alt=""></figure><div class="sec" id="s31"><div class="n">3.1</div><h3>先建知识库（知识沉淀）</h3></div><figure><img src="海报/AI-24-知识库.png" alt=""></figure><figure><img src="海报/W-04-五种追问.png" alt=""></figure><div class="sec" id="s32"><div class="n">3.2</div><h3>招标 → 评分点对照表</h3></div><figure><img src="海报/C-01-招标.png" alt=""></figure><div class="linkrow"><a class="dl" href="案例素材/南岭项目/04-招标文件节选.docx" download>材料：招标文件节选<span>点击下载 · 案例素材/南岭项目/04-招标文件节选.docx</span></a></div><figure><img src="海报/R-04-成果-招标评分表.png" alt=""></figure><div class="sec" id="s33"><div class="n">3.3</div><h3>安全检查 → 整改通知单 + 台账</h3></div><figure><img src="海报/C-02-安全.png" alt=""></figure><div class="linkrow"><a class="dl" href="案例素材/南岭项目/05-安全检查记录-20261022至24.xlsx" download>材料：安全检查记录<span>点击下载 · 案例素材/南岭项目/05-安全检查记录-20261022至24.xlsx</span></a></div><div class="linkrow"><a class="dl" href="案例素材/南岭项目/06-隐患整改通知单-模板.docx" download>材料：通知单模板<span>点击下载 · 案例素材/南岭项目/06-隐患整改通知单-模板.docx</span></a></div><figure><img src="海报/R-02-成果-隐患整改台账.png" alt=""></figure><div class="sec" id="s34"><div class="n">3.4</div><h3>飞书记录 → 日报 / 周报</h3></div><figure><img src="海报/C-05-周报.png" alt=""></figure><figure><img src="海报/AI-27-周报链路.png" alt=""></figure><figure><img src="实操记录/周报-11.png" alt=""></figure><div class="linkrow"><a class="dl" href="成果样例/周报-真实成品.docx" download>成品 · WorkBuddy 真跑出来的周报（Word）<span>点击下载 · 成果样例/周报-真实成品.docx</span></a></div><div class="linkrow"><a href="https://lcnk66td9s9k.feishu.cn/docx/DCm4dn28eo87MFxTqz9cw0M6nie" target="_blank" rel="noopener">飞书文档 · 这份周报（在线看）<span>https://lcnk66td9s9k.feishu.cn/docx/DCm4dn28eo87MFxTqz9cw0M6nie</span></a></div><div class="linkrow"><a class="dl" href="材料包-周报.zip" download>材料包 · 周报（含成品 + 模板）<span>点击下载 · 材料包-周报.zip</span></a></div><div class="sec" id="s35"><div class="n">3.5</div><h3>一次素材，三样产出</h3></div><figure><img src="海报/W-13-一次素材三样产出.png" alt=""></figure><figure><img src="海报/W-10-宣传三条红线.png" alt=""></figure><div class="sec" id="s36"><div class="n">3.6</div><h3>黄鹤楼 PPT，怎么改到能上会</h3></div><figure><img src="海报/C-06-黄鹤楼PPT.png" alt=""></figure><figure><img src="海报/AI-10-PPT为什么丑.png" alt=""></figure><figure><img src="实操记录/PPT-05.png" alt=""></figure><div class="linkrow"><a class="dl" href="成果样例/黄鹤楼-8页版-真实成品.pptx" download>成品 · WorkBuddy 改出来的 8 页版<span>点击下载 · 成果样例/黄鹤楼-8页版-真实成品.pptx</span></a></div><div class="linkrow"><a class="dl" href="材料包-PPT.zip" download>材料包 · PPT（改造前 + 提示词 + 改造后）<span>点击下载 · 材料包-PPT.zip</span></a></div><div class="sec" id="s37"><div class="n">3.7</div><h3>你自己的工作台（流程与项目）</h3></div><figure><img src="海报/C-10-工作台.png" alt=""></figure><figure><img src="海报/AI-25-工作台.png" alt=""></figure><figure><img src="实操记录/工作台-成品.png" alt=""></figure><div class="linkrow"><a href="成果样例/我的工作台.html" target="_blank" rel="noopener">打开这份工作台（WorkBuddy 真跑出来的）<span>成果样例/我的工作台.html</span></a></div><div class="linkrow"><a class="dl" href="材料包-工作台.zip" download>材料包 · 工作台（四张表 + 模板 + 成品）<span>点击下载 · 材料包-工作台.zip</span></a></div><div class="mod" id="m4"><h2>模块四 · 收口</h2></div><div class="sec" id="s38"><div class="n">4.1</div><h3>今日总结</h3></div><figure><img src="海报/AI-19-今日总结.png" alt=""></figure></main>
+<div id="hud">J / K 翻节　·　点图放大　·　F 全屏</div>
+<div id="lb"><img></div>
+<script>
+const spot=document.getElementById('spot');
+addEventListener('pointermove',e=>{
+ spot.classList.add('on');
+ spot.style.left=e.clientX+'px'; spot.style.top=e.clientY+'px';
+ const rb=document.querySelector('#cover .ringbox');
+ if(rb && scrollY<innerHeight){
+   const dx=(e.clientX/innerWidth-0.5), dy=(e.clientY/innerHeight-0.5);
+   rb.style.marginLeft=(dx*34)+'px'; rb.style.marginTop=(dy*26)+'px';
+ }
+});
+addEventListener('pointerleave',()=>spot.classList.remove('on'));
+const figs=[...document.querySelectorAll('figure')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'-8% 0px -8% 0px'});
+figs.forEach(f=>io.observe(f));
+const bar=document.querySelector('#bar i');
+addEventListener('scroll',()=>{const h=document.documentElement;
+ bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
+const lb=document.getElementById('lb'), lbimg=lb.querySelector('img');
+document.getElementById('cover').addEventListener('click',()=>{
+ document.getElementById('m1').scrollIntoView({behavior:'smooth'});
+});
+figs.forEach(f=>f.addEventListener('click',()=>{lbimg.src=f.querySelector('img').src;lb.classList.add('on')}));
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+document.getElementById('navtoggle').addEventListener('click',()=>{
+ document.body.classList.toggle('navhide');
+});
+document.addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M')document.body.classList.toggle('navhide')});
+document.querySelectorAll('.ibl, .ib').forEach(b=>b.addEventListener('click',()=>{
+ const i=b.dataset.i;
+ document.querySelectorAll('.ib').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.ip').forEach(p=>p.classList.toggle('on',p.dataset.i===i));
+}));
+const fld=document.getElementById('fld');
+if(fld){
+ const chips=[...fld.querySelectorAll('.fchip')];
+ const st=chips.map(c=>({
+   el:c,
+   x:c.offsetLeft, y:c.offsetTop,
+   vx:(Math.random()*.7-.35), vy:(Math.random()*.7-.35),
+   r:(Math.random()*10-5), vr:(Math.random()*.10-.05)
+ }));
+ let mx=-9999,my=-9999;
+ fld.addEventListener('pointermove',e=>{const b=fld.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;});
+ fld.addEventListener('pointerleave',()=>{mx=-9999;my=-9999;});
+ const W=()=>fld.clientWidth, H=()=>fld.clientHeight;
+ function tick(){
+   st.forEach(o=>{
+     const c=o.el, w=c.offsetWidth, h=c.offsetHeight;
+     if(c.classList.contains('sel')) return;
+     // 鼠标附近轻轻推开
+     const cx=o.x+w/2, cy=o.y+h/2, dx=cx-mx, dy=cy-my, d=Math.hypot(dx,dy);
+     if(d<150&&d>1){o.vx+=dx/d*0.08; o.vy+=dy/d*0.08;}
+     // 限速
+     const sp=Math.hypot(o.vx,o.vy), max=.9;
+     if(sp>max){o.vx=o.vx/sp*max; o.vy=o.vy/sp*max;}
+     o.x+=o.vx; o.y+=o.vy; o.r+=o.vr;
+     if(o.x<4){o.x=4;o.vx=Math.abs(o.vx);} if(o.x+w>W()-4){o.x=W()-w-4;o.vx=-Math.abs(o.vx);}
+     if(o.y<4){o.y=4;o.vy=Math.abs(o.vy);} if(o.y+h>H()-60){o.y=H()-h-60;o.vy=-Math.abs(o.vy);}
+     if(o.r>8||o.r<-8) o.vr*=-1;
+     c.style.left=o.x+'px'; c.style.top=o.y+'px';
+     c.style.transform='rotate('+o.r+'deg)';
+   });
+   requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+ fld.addEventListener('click',()=>{
+  chips.forEach(x=>x.classList.remove('sel'));
+  document.getElementById('finfo').innerHTML='<b>点一个 logo</b><span>看它是干什么的</span>';
+ });
+}
+document.querySelectorAll('.fchip').forEach(c=>{
+ c.addEventListener('click',e=>{
+  e.stopPropagation();
+  const box=document.getElementById('finfo');
+  if(c.classList.contains('sel')){
+   c.classList.remove('sel');
+   box.innerHTML='<b>点一个 logo</b><span>看它是干什么的</span>';
+   return;
+  }
+  document.querySelectorAll('.fchip').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel');
+  box.innerHTML='<b>'+c.dataset.name+'</b><span>'+c.dataset.desc+'</span>';
+ });
+});
+const links=[...document.querySelectorAll('#toc a')];
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+ links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
+}}),{rootMargin:'-12% 0px -74% 0px'});
+document.querySelectorAll('.mod[id],.sec[id]').forEach(x=>spy.observe(x));
+// 3D 跟随倾斜 + 光斑
+figs.forEach(f=>{
+ f.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const r=f.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+  f.style.transform=`perspective(1200px) rotateX(${(0.5-py)*5}deg) rotateY(${(px-0.5)*5}deg) scale(1.015)`;
+  f.style.setProperty('--mx',(px*100)+'%'); f.style.setProperty('--my',(py*100)+'%');
+ });
+ f.addEventListener('pointerleave',()=>{f.style.transform=''});
+});
+const heads=[...document.querySelectorAll('.sec')];
+addEventListener('keydown',e=>{
+ const y=scrollY+120;
+ if(e.key==='j'||e.key==='J'){const n=heads.find(h=>h.offsetTop>y);n&&n.scrollIntoView({behavior:'smooth'})}
+ if(e.key==='k'||e.key==='K'){const p=[...heads].reverse().find(h=>h.offsetTop<y-140);p&&p.scrollIntoView({behavior:'smooth'})}
+ if(e.key==='Escape')lb.classList.remove('on');
+ if(e.key==='f'||e.key==='F')document.documentElement.requestFullscreen?.();
+});
+</script></body></html>

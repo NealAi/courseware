@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的工作台</title>
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --card:#ffffff;
+    --ink:#16191d;
+    --ink-2:#4a515a;
+    --ink-3:#7a828c;
+    --line:#e3e6ea;
+    --line-2:#eef0f3;
+    --red:#c92a21;
+    --red-bg:#fdf1f0;
+    --red-line:#f3c9c5;
+    --red-soft:#fbe6e4;
+    --amber:#8a5a00;
+    --amber-bg:#fdf6e8;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:13px;line-height:1.55;
+    padding:20px;
+  }
+  .sheet{max-width:1180px;margin:0 auto}
+
+  /* ---------- 页眉 ---------- */
+  .head{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);padding:18px 22px 16px;margin-bottom:12px;
+  }
+  .head-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  h1{font-size:24px;font-weight:700;letter-spacing:.5px;line-height:1.2}
+  .head-sub{margin-top:6px;color:var(--ink-3);font-size:12px}
+  .head-sub b{color:var(--ink-2);font-weight:600}
+  .head-meta{display:flex;gap:26px;text-align:right}
+  .meta-i{min-width:74px}
+  .meta-l{font-size:10.5px;color:var(--ink-3);letter-spacing:.6px;margin-bottom:2px}
+  .meta-v{font-size:13px;font-weight:650;color:var(--ink)}
+  .meta-v.red{color:var(--red)}
+
+  /* ---------- 汇总条 ---------- */
+  .tally{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+    background:var(--line);border:1px solid var(--line);border-radius:10px;
+    overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow);
+  }
+  .tally-i{background:var(--card);padding:11px 14px;display:flex;align-items:center;gap:10px}
+  .tally-n{font-size:21px;font-weight:700;line-height:1;min-width:22px;text-align:center}
+  .tally-n.red{color:var(--red)}
+  .tally-n.zero{color:var(--ink-3)}
+  .tally-t{font-size:12px;color:var(--ink-2);line-height:1.35}
+  .tally-t small{display:block;font-size:10.5px;color:var(--ink-3)}
+
+  /* ---------- 风险条 ---------- */
+  .riskbar{
+    background:var(--red-bg);border:1px solid var(--red-line);border-left:3px solid var(--red);
+    border-radius:8px;padding:11px 16px;margin-bottom:14px;
+  }
+  .riskbar h2{font-size:12.5px;color:var(--red);font-weight:700;letter-spacing:.4px;margin-bottom:6px}
+  .riskbar ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .riskbar li{
+    background:#fff;border:1px solid var(--red-line);border-radius:20px;
+    padding:3px 11px;font-size:11.5px;color:var(--red);font-weight:600;
+  }
+  .riskbar li span{color:var(--ink-3);font-weight:400}
+
+  /* ---------- 四块 ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .block{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;
+  }
+  .block-hd{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 16px;border-bottom:1px solid var(--line-2);background:#fafbfc;
+  }
+  .block-hd h3{font-size:14px;font-weight:700;letter-spacing:.4px}
+  .block-hd .rule{width:3px;height:14px;border-radius:2px;background:var(--ink-3)}
+  .block-hd .cnt{
+    margin-left:auto;font-size:11px;color:var(--ink-3);font-weight:500;
+    background:var(--line-2);border-radius:4px;padding:2px 8px;
+  }
+  .block-hd .cnt.full{color:var(--amber);background:var(--amber-bg)}
+
+  .block-body{padding:12px 16px 14px;flex:1}
+
+  /* ---------- 条目卡 ---------- */
+  .item{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+  .item.risk{border-color:var(--red-line);background:var(--red-bg);border-left:3px solid var(--red)}
+  .item-hd{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px}
+  .item-title{font-size:14px;font-weight:700;line-height:1.35;flex:1}
+  .flag{
+    flex:none;font-size:10.5px;font-weight:700;letter-spacing:.5px;
+    padding:3px 8px;border-radius:4px;white-space:nowrap;
+  }
+  .flag.p0{background:var(--red);color:#fff}
+  .flag.p1{background:var(--red-soft);color:var(--red);border:1px solid var(--red-line)}
+
+  .rows{display:grid;gap:5px}
+  .row{display:grid;grid-template-columns:76px 1fr auto;align-items:baseline;gap:10px}
+  .row-k{font-size:11.5px;color:var(--ink-3)}
+  .row-v{font-size:12.5px;color:var(--ink);font-weight:550}
+  .row-v.mono{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;letter-spacing:.2px}
+  .row-x{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10px;color:var(--ink-3);white-space:nowrap}
+  .row-v.bad{color:var(--red);font-weight:700}
+  .row-v.warn{color:var(--amber);font-weight:700}
+
+  .why{
+    margin-top:10px;padding:7px 10px;border-radius:5px;
+    background:var(--red-soft);font-size:11.5px;color:var(--red);line-height:1.5;
+  }
+  .why b{font-weight:700}
+
+  .src{
+    margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+    font-size:10.5px;color:var(--ink-3);
+  }
+  .src .tag{
+    font-family:"SF Mono",Menlo,Consolas,monospace;
+    background:var(--line-2);border:1px solid var(--line);
+    border-radius:4px;padding:1px 7px;color:var(--ink-2);font-size:10.5px;font-weight:600;
+  }
+  .src .tag.risk{background:var(--red-soft);border-color:var(--red-line);color:var(--red)}
+
+  .empty{
+    border:1px dashed var(--line);border-radius:8px;padding:16px;
+    text-align:center;color:var(--ink-3);font-size:12px;background:#fcfcfd;
+  }
+
+  /* ---------- 关联 ---------- */
+  .links{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);padding:13px 18px;margin-top:12px;
+  }
+  .links h2{font-size:12.5px;font-weight:700;margin-bottom:8px;letter-spacing:.4px}
+  .links-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:5px 0;font-size:12px}
+  .links-row .lk{
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;
+    background:var(--line-2);border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--ink-2);
+  }
+  .links-row .eq{color:var(--ink-3);font-weight:700}
+  .links-row .desc{color:var(--ink-2)}
+  .links-row .desc b{color:var(--ink);font-weight:650}
+
+  /* ---------- 页脚 ---------- */
+  .foot{
+    margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);padding:13px 18px;font-size:11.5px;color:var(--ink-3);line-height:1.65;
+  }
+  .foot h2{font-size:12px;color:var(--ink-2);font-weight:700;margin-bottom:5px}
+  .foot code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;background:var(--line-2);padding:1px 5px;border-radius:3px;color:var(--ink-2)}
+  .foot ul{list-style:none}
+  .foot li{padding:1.5px 0}
+  .foot b{color:var(--ink-2);font-weight:650}
+
+  /* 打印：一页 A4 横向。zoom 会同时改变布局宽度与高度，
+     因此 .sheet 的排版宽度 = 可打印宽度 / zoom（比屏幕更宽 → 文字更少换行 → 更矮） */
+  @media print{
+    body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .sheet{max-width:none;zoom:.76}
+    .head,.tally,.block,.links,.foot{box-shadow:none;break-inside:avoid}
+    .head{padding:10px 14px 9px;margin-bottom:8px;border-radius:6px}
+    h1{font-size:19px}
+    .head-sub{margin-top:3px;font-size:10.5px}
+    .head-meta{gap:20px}
+    .meta-l{font-size:9px}
+    .meta-v{font-size:11.5px}
+    .tally{margin-bottom:8px;border-radius:6px}
+    .tally-i{padding:6px 11px}
+    .tally-n{font-size:16px}
+    .tally-t{font-size:10.5px}
+    .tally-t small{font-size:9px}
+    .riskbar{padding:7px 12px;margin-bottom:8px;border-radius:5px}
+    .riskbar h2{font-size:11px;margin-bottom:4px}
+    .riskbar li{font-size:10px;padding:2px 9px}
+    .grid{gap:8px}
+    .block-hd{padding:6px 12px}
+    .block-hd h3{font-size:12px}
+    .block-hd .rule{height:12px}
+    .block-hd .cnt{font-size:9.5px;padding:1px 6px}
+    .block-body{padding:8px 12px 10px}
+    .item{padding:8px 11px;border-radius:5px}
+    .item-hd{margin-bottom:6px;gap:7px}
+    .item-title{font-size:12px}
+    .flag{font-size:9px;padding:2px 6px}
+    .rows{gap:3px}
+    .row{grid-template-columns:58px 1fr auto;gap:8px}
+    .row-k{font-size:10px}
+    .row-v{font-size:11px}
+    .row-x{font-size:9px}
+    .why{margin-top:6px;padding:5px 8px;font-size:10px}
+    .src{margin-top:6px;padding-top:5px;font-size:9.5px;gap:5px}
+    .src .tag{font-size:9.5px;padding:0 6px}
+    .links{padding:8px 13px;margin-top:8px;border-radius:6px}
+    .links h2{font-size:10.5px;margin-bottom:5px}
+    .links-row{font-size:10.5px;padding:3px 0;gap:7px}
+    .links-row .lk{font-size:9.5px;padding:0 6px}
+    .foot{padding:8px 13px;margin-top:8px;font-size:9.5px;line-height:1.5;border-radius:6px}
+    .foot h2{font-size:10px;margin-bottom:3px}
+    .foot code{font-size:9px}
+    @page{size:A4 landscape;margin:7mm}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- ===== 页眉 ===== -->
+  <header class="head">
+    <div class="head-top">
+      <div>
+        <h1>我的工作台</h1>
+        <div class="head-sub">数据源：<b>工作台-四张表.xlsx</b> · 进度 / 安全 / 资料 / 待办 四张子表全量读取 · 异常判定基准日 <b>2026-10-31</b></div>
+      </div>
+      <div class="head-meta">
+        <div class="meta-i">
+          <div class="meta-l">扫描条目</div>
+          <div class="meta-v">4 条</div>
+        </div>
+        <div class="meta-i">
+          <div class="meta-l">异常条目</div>
+          <div class="meta-v red">4 条</div>
+        </div>
+        <div class="meta-i">
+          <div class="meta-l">生成日期</div>
+          <div class="meta-v">2026-10-31</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== 汇总条 ===== -->
+  <section class="tally">
+    <div class="tally-i"><div class="tally-n red">2</div><div class="tally-t">逾期未闭环<small>安全 · 待办</small></div></div>
+    <div class="tally-i"><div class="tally-n red">1</div><div class="tally-t">缺件<small>资料 第 4 册</small></div></div>
+    <div class="tally-i"><div class="tally-n red">1</div><div class="tally-t">进度受阻<small>盖板未到货</small></div></div>
+    <div class="tally-i"><div class="tally-n zero">0</div><div class="tally-t">本周已闭环<small>无</small></div></div>
+  </section>
+
+  <!-- ===== 风险条 ===== -->
+  <section class="riskbar">
+    <h2>需立即处理 · 4 项</h2>
+    <ul>
+      <li>试验报告催办逾期 <span>4 天</span></li>
+      <li>盖板缺失整改逾期 <span>3 天</span></li>
+      <li>第 4 册试验报告 <span>缺件</span></li>
+      <li>配电工程进度缺口 <span>16 个百分点</span></li>
+    </ul>
+  </section>
+
+  <!-- ===== 四块 ===== -->
+  <div class="grid">
+
+    <!-- ① 进度 -->
+    <section class="block">
+      <div class="block-hd">
+        <span class="rule"></span><h3>一、进度</h3>
+        <span class="cnt">1 / 3 条 · 源表仅 1 行</span>
+      </div>
+      <div class="block-body">
+        <article class="item risk">
+          <div class="item-hd">
+            <div class="item-title">南岭工业园 10kV 配电工程</div>
+            <span class="flag p0">紧急</span>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="row-k">标段</span><span class="row-v mono">NL-2026-018</span><span class="row-x">B2</span></div>
+            <div class="row"><span class="row-k">本周进度</span><span class="row-v mono">62%</span><span class="row-x">C2</span></div>
+            <div class="row"><span class="row-k">下周目标</span><span class="row-v mono warn">78%</span><span class="row-x">D2</span></div>
+            <div class="row"><span class="row-k">卡点</span><span class="row-v bad">盖板未到货</span><span class="row-x">E2</span></div>
+          </div>
+          <div class="why"><b>风险依据：</b>本周 62% 落后下周目标 78%，缺口 16 个百分点；卡点「盖板未到货」为未解除状态，无到场时间承诺。</div>
+          <div class="src">
+            <span class="tag risk">进度!A2:E2</span>
+            <span class="tag">进度 · 第 2 行（数据行 1/1）</span>
+            <span>字段：项目名 / 标段 / 本周进度 / 下周目标 / 卡点</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ② 安全 -->
+    <section class="block">
+      <div class="block-hd">
+        <span class="rule"></span><h3>二、安全</h3>
+        <span class="cnt">1 / 3 条 · 源表仅 1 行</span>
+      </div>
+      <div class="block-body">
+        <article class="item risk">
+          <div class="item-hd">
+            <div class="item-title">Y-05 · 电缆沟盖板缺失 2 块</div>
+            <span class="flag p0">紧急</span>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="row-k">部位</span><span class="row-v">3 号配电房</span><span class="row-x">B2</span></div>
+            <div class="row"><span class="row-k">描述</span><span class="row-v">电缆沟盖板缺失 2 块</span><span class="row-x">C2</span></div>
+            <div class="row"><span class="row-k">等级</span><span class="row-v mono">一般</span><span class="row-x">D2</span></div>
+            <div class="row"><span class="row-k">整改期限</span><span class="row-v mono bad">2026-10-28</span><span class="row-x">E2</span></div>
+            <div class="row"><span class="row-k">状态</span><span class="row-v bad">整改中（未闭环）</span><span class="row-x">F2</span></div>
+          </div>
+          <div class="why"><b>风险依据：</b>整改期限 2026-10-28 已过，基准日 2026-10-31 <b>逾期 3 天</b>；状态仍为「整改中」，未闭环。</div>
+          <div class="src">
+            <span class="tag risk">安全!A2:F2</span>
+            <span class="tag">安全 · 第 2 行（数据行 1/1）</span>
+            <span>字段：隐患编号 / 部位 / 描述 / 等级 / 整改期限 / 状态</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ③ 资料 -->
+    <section class="block">
+      <div class="block-hd">
+        <span class="rule"></span><h3>三、资料</h3>
+        <span class="cnt">1 / 3 条 · 源表仅 1 行</span>
+      </div>
+      <div class="block-body">
+        <article class="item risk">
+          <div class="item-hd">
+            <div class="item-title">第 4 册 · 试验报告</div>
+            <span class="flag p0">紧急</span>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="row-k">内容</span><span class="row-v">试验报告</span><span class="row-x">B2</span></div>
+            <div class="row"><span class="row-k">状态</span><span class="row-v bad">缺</span><span class="row-x">C2</span></div>
+            <div class="row"><span class="row-k">备注</span><span class="row-v">待第三方出具</span><span class="row-x">D2</span></div>
+          </div>
+          <div class="why"><b>风险依据：</b>状态为「缺」，属缺件未闭环；依赖第三方出具，表内<b>无期限字段</b>，缺件持续时长不可控。</div>
+          <div class="src">
+            <span class="tag risk">资料!A2:D2</span>
+            <span class="tag">资料 · 第 2 行（数据行 1/1）</span>
+            <span>字段：册号 / 内容 / 状态 / 备注</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ④ 待办 -->
+    <section class="block">
+      <div class="block-hd">
+        <span class="rule"></span><h3>四、待办</h3>
+        <span class="cnt">1 / 3 条 · 源表仅 1 行</span>
+      </div>
+      <div class="block-body">
+        <article class="item risk">
+          <div class="item-hd">
+            <div class="item-title">催试验报告</div>
+            <span class="flag p0">紧急</span>
+          </div>
+          <div class="rows">
+            <div class="row"><span class="row-k">责任人</span><span class="row-v">宋雅琴</span><span class="row-x">B2</span></div>
+            <div class="row"><span class="row-k">期限</span><span class="row-v mono bad">2026-10-27</span><span class="row-x">C2</span></div>
+            <div class="row"><span class="row-k">状态</span><span class="row-v bad">进行中（未闭环）</span><span class="row-x">D2</span></div>
+          </div>
+          <div class="why"><b>风险依据：</b>期限 2026-10-27 已过，基准日 2026-10-31 <b>逾期 4 天</b>；状态仍为「进行中」，未闭环。</div>
+          <div class="src">
+            <span class="tag risk">待办!A2:D2</span>
+            <span class="tag">待办 · 第 2 行（数据行 1/1）</span>
+            <span>字段：事项 / 责任人 / 期限 / 状态</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===== 关联根因 ===== -->
+  <section class="links">
+    <h2>跨表同源项 · 4 条异常实际来自 2 个根因</h2>
+    <div class="links-row">
+      <span class="lk">进度!E2</span><span class="eq">+</span><span class="lk">安全!C2</span>
+      <span class="desc">同一物料：卡点「<b>盖板未到货</b>」与隐患「<b>电缆沟盖板缺失 2 块</b>」为同一批盖板，供货未到 → 进度缺口与现场隐患互为因果。</span>
+    </div>
+    <div class="links-row">
+      <span class="lk">资料!B2</span><span class="eq">+</span><span class="lk">待办!A2</span>
+      <span class="desc">同一份资料：缺件「<b>试验报告</b>」与待办「<b>催试验报告</b>」为同一事项，责任人 <b>宋雅琴</b>，第三方出具环节未回。</span>
+    </div>
+  </section>
+
+  <!-- ===== 口径与溯源 ===== -->
+  <section class="foot">
+    <h2>异常判定口径与溯源说明</h2>
+    <ul>
+      <li><b>标红规则：</b>逾期（安全按「整改期限」、待办按「期限」，均对比基准日 2026-10-31）· 缺件（资料「状态」≠ 已齐备）· 未闭环（状态为「整改中 / 进行中」）· 进度受阻（卡点非空且本周进度低于下周目标）。</li>
+      <li><b>取值口径：</b>百分比列（62% / 78%）按源表原样保留文本，未做换算；本表无「计划完成率」类数值字段，故进度缺口取「下周目标 − 本周进度」。</li>
+      <li><b>行溯源：</b>每条标注 <code>子表!单元格区间</code> 与「子表 · 第 N 行」，并逐字段给出单元格地址（如 <code>E2</code>），可逐格回查源表。源表第 1 行为表头，数据自第 2 行起。</li>
+      <li><b>条数口径：</b>四张源表各仅含 <b>1 行数据</b>，均已全部纳入展示；「每块最需要盯的三条」的上限未触及，块内标题栏注明实际条数。后续补录数据后，同一套判定口径可直接扩展至每块 3 条。</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>

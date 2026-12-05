@@ -1,0 +1,405 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三天 · Vibe Coding：AI 能做出什么</title><style>:root{--bg:#08120E;--panel:#0B1714;--ink:#0C1F19;--text:#DDEAE5;--muted:#7E968E;--accent:#01C886;--accent2:#0EC8A9;--highlight:#FFE355;--danger:#E5493A}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;
+ background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+#bar{position:fixed;top:0;left:0;right:0;height:4px;z-index:60;background:rgba(255,255,255,.06)}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+#toc{position:fixed;left:0;top:0;bottom:0;width:300px;overflow-y:auto;z-index:50;
+ background:linear-gradient(180deg,var(--panel),var(--bg));border-right:1px solid rgba(14,200,169,.16);
+ padding:26px 16px 80px;transition:transform .32s cubic-bezier(.2,.8,.3,1)}
+#toc::-webkit-scrollbar{width:6px}
+#toc::-webkit-scrollbar-thumb{background:rgba(14,200,169,.25);border-radius:99px}
+.toc-title{font-size:19px;font-weight:900;color:var(--accent);margin:4px 8px 16px}
+#toc a{display:block;text-decoration:none;border-radius:10px;padding:7px 12px;margin:2px 0;
+ font-size:14px;color:var(--muted);transition:.16s}
+#toc a:hover{background:rgba(14,200,169,.10);color:#CFF0E5}
+#toc a.t1{font-size:13px;letter-spacing:.16em;color:var(--accent);font-weight:900;margin-top:18px;
+ border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding-left:10px}
+#toc a.t2{padding-left:16px}
+#toc a.active{background:rgba(14,200,169,.16);color:#EAFFF7;box-shadow:inset 3px 0 0 var(--accent)}
+#navtoggle{position:fixed;left:306px;top:14px;z-index:70;width:40px;height:40px;border-radius:12px;
+ cursor:pointer;border:1px solid rgba(14,200,169,.28);background:rgba(8,18,14,.82);color:var(--accent);
+ font-size:17px;backdrop-filter:blur(8px);transition:left .32s cubic-bezier(.2,.8,.3,1),background .2s}
+#navtoggle:hover{background:rgba(14,200,169,.18)}
+body.navhide #toc{transform:translateX(-100%)}
+body.navhide #navtoggle{left:14px}
+main{margin:0 0 0 300px;padding:0 0 140px;transition:margin-left .32s cubic-bezier(.2,.8,.3,1)}
+body.navhide main{margin-left:0}
+.mod{margin:70px 0 26px;display:flex;align-items:center;gap:16px;padding:0 clamp(14px,1.4vw,26px)}
+.mod h2{font-size:29px;font-weight:900;color:#fff;letter-spacing:-.02em}
+.mod::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(14,200,169,.5),transparent)}
+.sec{margin:34px 0 10px;display:flex;align-items:baseline;gap:12px;padding:0 clamp(14px,1.4vw,26px)}
+.sec .n{font-size:13px;font-weight:900;color:var(--accent);letter-spacing:.12em}
+.sec h3{font-size:19px;font-weight:800;color:var(--text)}
+figure{margin:10px 0 26px;overflow:hidden;background:#0E1A16;opacity:0;transform:translateY(24px);
+ transition:opacity .6s cubic-bezier(.2,.8,.3,1),transform .6s cubic-bezier(.2,.8,.3,1);
+ transform-style:preserve-3d;will-change:transform;position:relative}
+figure.in{opacity:1;transform:none}
+figure img{display:block;width:100%;cursor:zoom-in;
+ transition:transform .25s cubic-bezier(.2,.8,.3,1),filter .25s}
+figure::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+ background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(14,200,169,.20),transparent 60%)}
+figure:hover::after{opacity:1}
+figure:hover img{transform:scale(1.03);filter:brightness(1.06)}
+.linkrow{margin:6px 0 22px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:0 20px}
+.linkrow a{display:inline-flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;
+ background:rgba(14,200,169,.10);border:1px solid rgba(14,200,169,.35);border-radius:99px;
+ padding:11px 26px;color:var(--accent);font-size:16px;font-weight:900;transition:.2s}
+.linkrow a span{font-size:12px;color:#7EA79A;font-weight:700}
+.linkrow a:hover{background:rgba(14,200,169,.2);transform:translateY(-2px);
+ box-shadow:0 14px 30px rgba(1,200,134,.25)}
+.linkrow a.dl{background:rgba(255,227,85,.10);border-color:rgba(255,227,85,.35);color:var(--highlight)}
+.linkrow a.dl span{color:#B9A85A}
+#hud{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:55;
+ background:rgba(8,18,14,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.10);
+ border-radius:99px;padding:7px 18px;font-size:12px;color:#9FB3AB;letter-spacing:.04em}
+#lb{position:fixed;inset:0;background:rgba(3,10,8,.96);display:none;align-items:center;
+ justify-content:center;z-index:200;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-width:96%;max-height:96%;border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+/* cover */
+#cover{position:relative;height:100vh;display:grid;
+ grid-template-columns:minmax(480px,1.05fr) minmax(380px,.95fr);align-items:center;gap:40px;
+ overflow:hidden;cursor:pointer;padding:0 84px}
+#cover .orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+#cover .o1{width:620px;height:620px;right:-160px;top:-180px;background:rgba(14,200,169,.28)}
+#cover .o2{width:480px;height:480px;right:160px;bottom:-220px;background:rgba(255,227,85,.13)}
+#cover .left{display:flex;flex-direction:column;justify-content:space-between;height:100%;
+ align-items:flex-start;position:relative;z-index:2;padding:58px 0 46px}
+#cover .brand{display:flex;align-items:center;gap:12px}
+#cover .lg{width:76px;height:76px;border-radius:20px;background:#fff;display:flex;align-items:center;
+ justify-content:center;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+#cover .lg img{width:50px;height:50px;object-fit:contain}
+#cover .wm{font-size:31px;font-weight:900;color:#fff}
+#cover .hb{font-size:16px;letter-spacing:.18em;color:#7ED9C2;font-weight:800;
+ border-left:1px solid rgba(255,255,255,.18);padding-left:12px}
+#cover .mid{display:flex;align-items:center;justify-content:center;flex:1;width:100%}
+#cover h1{position:relative;z-index:2;white-space:nowrap;color:#fff;font-weight:900;
+ letter-spacing:-.05em;line-height:1.03;font-size:clamp(64px,7.4vw,150px)}
+#cover h1 em{font-style:normal;background:linear-gradient(180deg,var(--accent2),var(--accent) 55%,var(--highlight));
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+#cover .foot{display:flex;flex-direction:column;gap:14px}
+#cover .hint{font-size:14px;letter-spacing:.24em;color:var(--muted);font-weight:700;
+ animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+#cover .rightside{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:100%}
+#cover .who{position:absolute;right:120px;bottom:64px;z-index:3;font-size:46px;font-weight:900;color:#EAFBF5}
+#cover .who span{color:var(--accent);margin-left:10px;font-size:32px;font-weight:800}
+#cover .ringbox{position:relative;width:340px;height:340px;
+ animation:drift 22s cubic-bezier(.45,.05,.55,.95) infinite}
+#cover .r{position:absolute;border-radius:50%;pointer-events:none}
+#cover .r1{inset:0;border:1px solid rgba(14,200,169,.30);animation:spin 46s linear infinite}
+#cover .r1::before{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;border-radius:50%;
+ background:var(--accent2);box-shadow:0 0 18px var(--accent2);transform:translateX(-50%)}
+#cover .r2{inset:52px;border:1px dashed rgba(14,200,169,.22);animation:spin 30s linear infinite reverse}
+#cover .r2::after{content:'';position:absolute;left:50%;bottom:-3px;width:6px;height:6px;border-radius:50%;
+ background:var(--highlight);box-shadow:0 0 14px var(--highlight);transform:translateX(-50%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#cover .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;
+ border-radius:50%;background:radial-gradient(circle,rgba(14,200,169,.20),transparent 70%);
+ display:flex;align-items:center;justify-content:center;animation:breathe 5s ease-in-out infinite}
+#cover .core img{width:96px;height:96px;filter:drop-shadow(0 14px 30px rgba(1,200,134,.45))}
+@keyframes breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+@keyframes drift{
+ 0%{transform:translate(0,0) scale(1)}
+ 18%{transform:translate(-46px,-34px) scale(1.04)}
+ 36%{transform:translate(34px,-58px) scale(.97)}
+ 54%{transform:translate(58px,26px) scale(1.05)}
+ 72%{transform:translate(-30px,48px) scale(.98)}
+ 88%{transform:translate(-58px,-8px) scale(1.02)}
+ 100%{transform:translate(0,0) scale(1)}}
+#cover .band{position:absolute;left:0;right:0;bottom:0;height:10px;
+ background:linear-gradient(90deg,var(--accent2) 0%,var(--accent) 55%,var(--highlight) 100%)}
+/* interactive blocks */
+.ibox{margin:10px 0 26px;background:#0E1A16;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.fld{position:relative;height:620px;overflow:hidden;border-radius:12px;
+ background:radial-gradient(circle at 50% 50%,rgba(14,200,169,.10),transparent 60%)}
+.fchip{position:absolute;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#22322C;
+ border-radius:12px;padding:8px 14px;font-size:17px;font-weight:800;cursor:pointer;white-space:nowrap;
+ box-shadow:0 10px 24px rgba(0,0,0,.35);transition:background .2s,box-shadow .2s}
+.fchip img{width:20px;height:20px}
+.fchip:hover{background:#EAFFF7;box-shadow:0 16px 34px rgba(14,200,169,.4);z-index:6}
+.fchip.sel{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#06231B;z-index:7}
+.finfo{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:80%;text-align:center;
+ background:rgba(8,18,14,.86);border:1px solid rgba(14,200,169,.28);border-radius:14px;padding:10px 20px;
+ backdrop-filter:blur(8px);z-index:9;pointer-events:none}
+.finfo b{display:block;font-size:19px;color:var(--accent2)}
+.finfo span{display:block;font-size:14px;color:#A9C2BA;margin-top:4px}
+.ibox .ibtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.ibox .ib{font-family:inherit;font-size:16px;font-weight:900;padding:10px 20px;border-radius:99px;
+ cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#CFE3DC}
+.ibox .ib.on{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#06231B;border-color:transparent}
+.ibox .ip{display:none;background:rgba(255,255,255,.04);border-radius:14px;padding:16px 24px}
+.ibox .ip.on{display:block}
+.ibox .ip li{font-size:18px;line-height:1.9;color:#DDEAE5}
+.cklist label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;font-size:17px;color:#DDEAE5;cursor:pointer}
+.cklist input{width:20px;height:20px;accent-color:var(--accent);margin-top:3px}
+.rb{position:fixed;right:14px;bottom:10px;z-index:130;cursor:pointer;background:none;border:none;padding:0;
+ display:block}
+.catvidwrap{position:relative;width:92px;height:92px;border-radius:50%;overflow:hidden;
+ border:2px solid rgba(14,200,169,.55);box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 4px rgba(14,200,169,.10);
+ animation:catfloat 3.4s ease-in-out infinite}
+.catvid{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06)}
+.catlab{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+ background:rgba(4,20,16,.72);color:#BFF3E4;font-size:11px;font-weight:800;letter-spacing:.06em;
+ padding:2px 8px;border-radius:99px;white-space:nowrap}
+@keyframes catfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.rb:hover .catvidwrap{animation-play-state:paused;border-color:#FFE355}
+.rb:hover .catvid{transform:scale(1.12)}
+.c3d{position:relative;perspective:700px;transform-style:preserve-3d}
+.c3d .cat{width:64px;height:62px;background-repeat:no-repeat;background-size:800% 100%;
+ background-position:0 0;transform-origin:50% 100%;
+ transform:rotateY(-12deg) rotateX(6deg);
+ animation:steps 1.05s linear infinite, hop 2.2s cubic-bezier(.4,0,.5,1) infinite;
+ filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+.cshadow{position:absolute;left:12%;bottom:-3px;width:76%;height:9px;border-radius:50%;
+ background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,0) 70%);
+ filter:blur(1.5px);animation:shp 2.2s cubic-bezier(.4,0,.5,1) infinite}
+.rb:hover .cat,.rb:hover .c3d{animation-play-state:paused}
+@keyframes hop{
+ 0%,100%{transform:translateY(0) scale(1,1) rotateY(-12deg) rotateX(6deg)}
+ 12%{transform:translateY(-4px) scale(.99,1.02) rotateY(-12deg) rotateX(6deg)}
+ 45%{transform:translateY(-22px) scale(.98,1.05) rotateY(-12deg) rotateX(6deg)}
+ 60%{transform:translateY(-18px) scale(1,1) rotateY(-12deg) rotateX(6deg)}
+ 80%{transform:translateY(0) scale(1.04,.95) rotateY(-12deg) rotateX(6deg)}
+ 90%{transform:translateY(-2px) scale(1,1) rotateY(-12deg) rotateX(6deg)}}
+@keyframes shp{
+ 0%,100%{transform:scale(1);opacity:.75}
+ 45%{transform:scale(.72);opacity:.4}
+ 80%{transform:scale(1.06);opacity:.85}}
+.rp{position:fixed;right:26px;bottom:120px;width:360px;max-height:520px;z-index:121;display:none;
+ flex-direction:column;background:#0E1A16;border:1px solid rgba(14,200,169,.35);border-radius:18px;
+ box-shadow:0 30px 70px rgba(0,0,0,.6);overflow:hidden}
+.rp.on{display:flex}
+.rp .h{padding:14px 18px;background:rgba(14,200,169,.12);font-size:15px;font-weight:900;color:#EAFFF7;
+ display:flex;justify-content:space-between;align-items:center}
+.rp .h i{font-style:normal;cursor:pointer;color:#7EA79A;font-size:18px}
+.rp .log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.rp .m{max-width:85%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6}
+.rp .m.b{background:rgba(255,255,255,.07);color:#DDEAE5;align-self:flex-start}
+.rp .m.u{background:linear-gradient(90deg,var(--accent2),var(--accent));color:#06231B;align-self:flex-end;font-weight:700}
+.rp .qs{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px}
+.rp .qs button{font:inherit;font-size:12px;padding:7px 12px;border-radius:99px;cursor:pointer;
+ background:rgba(14,200,169,.10);border:1px solid rgba(14,200,169,.28);color:#8FE3CC}
+.rp .dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#8FE3CC;margin-right:4px;
+ animation:bl 1s infinite}
+.rp .dots i:nth-child(2){animation-delay:.2s}.rp .dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+.rp a.jump{display:inline-block;margin-top:6px;color:#0EC8A9;font-weight:800;text-decoration:none;
+ border-bottom:1px solid rgba(14,200,169,.4)}
+.rp .in{display:flex;border-top:1px solid rgba(255,255,255,.08)}
+.rp .in input{flex:1;background:transparent;border:none;outline:none;color:#fff;padding:13px 16px;font:inherit;font-size:14px}
+.rp .in button{background:var(--accent);border:none;color:#06231B;font-weight:900;padding:0 18px;cursor:pointer;font:inherit}
+.note{display:none;margin:8px clamp(14px,1.4vw,26px) 4px;padding:12px 18px;border-radius:12px;
+ background:rgba(255,227,85,.10);border:1px solid rgba(255,227,85,.35);color:#F2E7B5;font-size:15px;line-height:1.7}
+.note b{color:#FFE355}
+body.notes .note{display:block}
+#ntoggle{position:fixed;left:306px;bottom:16px;z-index:70;display:none;align-items:center;gap:6px;
+ font:inherit;font-size:12px;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer;
+ background:rgba(255,227,85,.12);border:1px solid rgba(255,227,85,.4);color:#FFE355;backdrop-filter:blur(8px)}
+#ntoggle.on{background:rgba(255,227,85,.25)}
+body.navhide #ntoggle{left:14px}
+#ntoggle.show{display:inline-flex}
+.vwrap{margin:10px 0 26px;padding:0 clamp(14px,1.4vw,26px)}
+.vwrap video{width:100%;border-radius:14px;background:#000;box-shadow:0 20px 50px rgba(0,0,0,.45);display:block}
+@media print{#toc,#bar,#hud{display:none}main{margin:0;padding:0}body{background:#fff}
+ figure{box-shadow:none;page-break-inside:avoid}}
+@media(max-width:860px){#toc{display:none}main{margin:0}#navtoggle{left:14px}}
+</style></head><body>
+<div id="bar"><i></i></div>
+<button id="navtoggle" title="收起/展开大纲">☰</button>
+<nav id="toc"><div class="toc-title">第三天 · Vibe Coding：AI 能做出什么</div><a class="t1" href="#m1">模块一 · 课程回顾 + 你们的卡点</a><a class="t2" href="#s1-1">1.1 课前回顾：昨天到今天</a><a class="t2" href="#s1-2">1.2 五个卡点，五条路</a><a class="t2" href="#s1-3">1.3 引子：70 年老厂，把检测交给了 AI（原视频）</a><a class="t1" href="#m2">模块二 · 边界：Vibe Coding 能做到什么</a><a class="t2" href="#s2-1">2.1 什么是 Vibe Coding</a><a class="t2" href="#s2-2">2.2 你想做的，几乎都能用它做</a><a class="t2" href="#s2-3">2.3 六种形式，一眼看懂（有图）</a><a class="t2" href="#s2-4">2.4 AI 能做成六种东西（对照表）</a><a class="t2" href="#s2-5">2.5 不只是屏幕里：AI + 硬件</a><a class="t2" href="#s2-6">2.6 个人用 AI 做成了什么</a><a class="t2" href="#s2-7">2.7 不会写代码，做了 15 个小程序</a><a class="t2" href="#s2-8">2.8 前 UI 设计师，做了二三十款</a><a class="t2" href="#s2-9">2.9 四个案例：四件能拿在手里的东西</a><a class="t2" href="#s2-10">2.10 这四个案例做对了什么</a><a class="t2" href="#s2-11">2.11 案例 1 实拍：桌面生态鱼缸</a><a class="t2" href="#s2-12">2.12 案例 2 实拍：AI 键盘（状态灯 + 当手柄打游戏）</a><a class="t2" href="#s2-13">2.13 案例 3 实拍：桌面宠物</a><a class="t2" href="#s2-14">2.14 案例 4 实拍：CubeDesk 智能魔方台</a><a class="t2" href="#s2-15">2.15 为什么做 → 怎么做 → AI 怎么接 → 怎么上线</a><a class="t2" href="#s2-16">2.16 做出来之后，怎么让人看见</a><a class="t2" href="#s2-17">2.17 让 WorkBuddy 给你做一个飞书里点开就能用的工具</a><a class="t1" href="#m3">模块三 · 实操一：让 WorkBuddy 操作豆包做短视频</a><a class="t2" href="#s3-1">3.1 不是它生成，是它替你操作</a><a class="t1" href="#m4">模块四 · 实操二：AI 漫剧</a><a class="t2" href="#s4-1">4.1 四条变现路</a><a class="t2" href="#s4-2">4.2 一张图：七步流程 + 三道合规</a><a class="t2" href="#s4-3">4.3 剧本：Lonely Mart（12 集大纲）</a><a class="t2" href="#s4-4">4.4 角色图 / 场景图：Lonely Mart 的资产</a><a class="t2" href="#s4-5">4.5 角色说明书：给 AI 一份演员档案</a><a class="t2" href="#s4-6">4.6 分镜表：13 个镜头，79 秒</a><a class="t2" href="#s4-7">4.7 结构化提示词：八个维度</a><a class="t2" href="#s4-8">4.8 素材命名：不用开图也知道是什么</a><a class="t2" href="#s4-9">4.9 从想法到成片：六步</a><a class="t2" href="#s4-10">4.10 一条片子，六个工具</a><a class="t2" href="#s4-11">4.11 对话式剪辑：说出来，它就把片子剪好</a><a class="t2" href="#s4-12">4.12 EP01 成片（剪映 1080P · 真实播放）</a><a class="t1" href="#m5">模块五 · 实操三：做游戏</a><a class="t2" href="#s5-1">5.1 做游戏真的有人赚到钱（三个真事）</a><a class="t2" href="#s5-2">5.2 能做，但别指望它养活你</a><a class="t2" href="#s5-3">5.3 让别人真的能玩上（最难的一步）</a><a class="t1" href="#m6">模块六 · 实操四：做一个公司 Agent</a><a class="t2" href="#s6-1">6.1 今天的样板：综合办公 Agent</a><a class="t2" href="#s6-2">6.2 一个 Agent，就这五件</a><a class="t2" href="#s6-3">6.3 六步搭起来</a><a class="t2" href="#s4">6.4 真跑一遍：三份材料，建出一个专家包</a><a class="t2" href="#s5">6.5 三问，全部通过</a><a class="t2" href="#s6">6.6 能用了，但还不好用</a><a class="t1" href="#m7">模块七 · 多 AI 协同（含 Claude Code）</a><a class="t2" href="#s7-1">7.1 Claude Code 在国内怎么用：接 DeepSeek 也能跑</a><a class="t2" href="#s7-2">7.2 这份课件，是四个 AI 一起做的</a><a class="t2" href="#s7-3">7.3 四个 AI，各干一段</a><a class="t2" href="#s7-4">7.4 GitHub 这类地方，看到的是「别人做到了什么」</a><a class="t2" href="#s7-5">7.5 外面的东西，怎么接进来</a><a class="t2" href="#s7-6">7.6 几万个 skill，只看三条</a><a class="t2" href="#s7-7">7.7 跟 AI 对话，就补三块</a><a class="t2" href="#s7-8">7.8 每天几百个新 skill，怎么选</a><a class="t1" href="#m8">收口</a><a class="t2" href="#s8-1">8.1 今天带走三样</a></nav>
+<main>
+<section id="cover">
+ <div class="orb o1"></div><div class="orb o2"></div>
+ <div class="left">
+   <div class="brand"><span class="lg"><img src="海报/logos/workbuddy-app.png" alt=""></span><span class="wm">WorkBuddy</span><span class="hb">应用专题培训</span></div>
+   <div class="mid"><h1>看见 AI 的<em>边界</em></h1></div>
+   <div class="foot"><div class="hint">点任意处进入</div></div>
+ </div>
+ <div class="rightside">
+   <div class="ringbox"><div class="r r1"></div><div class="r r2"></div><div class="core"><img src="海报/logos/workbuddy.svg" alt=""></div></div>
+ </div>
+ <div class="who">魏飞龙 <span>Neal</span></div>
+ <div class="band"></div>
+</section><div class="mod" id="m1"><h2>模块一 · 课程回顾 + 你们的卡点</h2></div><div class="sec" id="s1-1"><div class="n">1.1</div><h3>课前回顾：昨天到今天</h3></div><figure><img src="海报/D3-00-课前回顾.png" alt=""></figure><div class="sec" id="s1-2"><div class="n">1.2</div><h3>五个卡点，五条路</h3></div><figure><img src="海报/D3-01-卡点与解决.png" alt=""></figure><div class="sec" id="s1-3"><div class="n">1.3</div><h3>引子：70 年老厂，把检测交给了 AI（原视频）</h3></div><div class="vwrap"><video controls preload="metadata" src="素材/视频/哈电锅炉-AI铺路老厂提速.mp4"></video></div><div class="mod" id="m2"><h2>模块二 · 边界：Vibe Coding 能做到什么</h2></div><div class="sec" id="s2-1"><div class="n">2.1</div><h3>什么是 Vibe Coding</h3></div><figure><img src="海报/D3-38-什么是VibeCoding.png" alt=""></figure><div class="sec" id="s2-2"><div class="n">2.2</div><h3>你想做的，几乎都能用它做</h3></div><figure><img src="海报/D3-42-webcoding能做啥.png" alt=""></figure><div class="sec" id="s2-3"><div class="n">2.3</div><h3>六种形式，一眼看懂（有图）</h3></div><figure><img src="海报/D3-19-六种形式看图.png" alt=""></figure><div class="sec" id="s2-4"><div class="n">2.4</div><h3>AI 能做成六种东西（对照表）</h3></div><figure><img src="海报/D3-02-六种形式.png" alt=""></figure><div class="sec" id="s2-5"><div class="n">2.5</div><h3>不只是屏幕里：AI + 硬件</h3></div><figure><img src="海报/D3-30-AI做硬件.png" alt=""></figure><div class="sec" id="s2-6"><div class="n">2.6</div><h3>个人用 AI 做成了什么</h3></div><figure><img src="海报/D3-16-别人做成了什么.png" alt=""></figure><div class="sec" id="s2-7"><div class="n">2.7</div><h3>不会写代码，做了 15 个小程序</h3></div><figure><img src="海报/D3-26-15个小程序.png" alt=""></figure><div class="sec" id="s2-8"><div class="n">2.8</div><h3>前 UI 设计师，做了二三十款</h3></div><figure><img src="海报/D3-27-宝妈20款.png" alt=""></figure><div class="sec" id="s2-9"><div class="n">2.9</div><h3>四个案例：四件能拿在手里的东西</h3></div><figure><img src="海报/D3-43-学员作品墙.png" alt=""></figure><div class="sec" id="s2-10"><div class="n">2.10</div><h3>这四个案例做对了什么</h3></div><figure><img src="海报/D3-44-他们怎么做成的.png" alt=""></figure><div class="sec" id="s2-11"><div class="n">2.11</div><h3>案例 1 实拍：桌面生态鱼缸</h3></div><div class="vwrap"><video controls preload="metadata" src="素材/视频/学员作品/Siri-鱼缸-片段.mp4"></video></div><div class="sec" id="s2-12"><div class="n">2.12</div><h3>案例 2 实拍：AI 键盘（状态灯 + 当手柄打游戏）</h3></div><div class="vwrap"><video controls preload="metadata" src="素材/视频/学员作品/Zz-键盘-片段.mp4"></video></div><div class="vwrap"><video controls preload="metadata" src="素材/视频/学员作品/Zz-手柄-片段.mp4"></video></div><div class="sec" id="s2-13"><div class="n">2.13</div><h3>案例 3 实拍：桌面宠物</h3></div><div class="vwrap"><video controls preload="metadata" src="素材/视频/学员作品/枫渡-崽崽-片段.mp4"></video></div><div class="sec" id="s2-14"><div class="n">2.14</div><h3>案例 4 实拍：CubeDesk 智能魔方台</h3></div><div class="vwrap"><video controls preload="metadata" src="素材/视频/学员作品/CubeDesk-魔方-片段.mp4"></video></div><div class="sec" id="s2-15"><div class="n">2.15</div><h3>为什么做 → 怎么做 → AI 怎么接 → 怎么上线</h3></div><figure><img src="海报/D3-17-四种形式一套逻辑.png" alt=""></figure><div class="sec" id="s2-16"><div class="n">2.16</div><h3>做出来之后，怎么让人看见</h3></div><figure><img src="海报/D3-18-怎么上线.png" alt=""></figure><div class="sec" id="s2-17"><div class="n">2.17</div><h3>让 WorkBuddy 给你做一个飞书里点开就能用的工具</h3></div><figure><img src="海报/D3-39-隐患随手记.png" alt=""></figure><div class="linkrow"><a href="https://lcnk66td9s9k.feishu.cn/page/ZudXmb6kYdintua6jN9cZqPPn1d" target="_blank" rel="noopener">▶ 在线打开：岗位痛点墙（飞书妙搭）<span>https://lcnk66td9s9k.feishu.cn/page/ZudXmb6kYdintua6jN9cZqPPn1d</span></a><a href="岗位痛点墙.html" target="_blank" rel="noopener">本地版（离线也能用）<span>岗位痛点墙.html</span></a></div><div class="mod" id="m3"><h2>模块三 · 实操一：让 WorkBuddy 操作豆包做短视频</h2></div><div class="sec" id="s3-1"><div class="n">3.1</div><h3>不是它生成，是它替你操作</h3></div><figure><img src="海报/D3-40-操控豆包做视频.png" alt=""></figure><div class="mod" id="m4"><h2>模块四 · 实操二：AI 漫剧</h2></div><div class="sec" id="s4-1"><div class="n">4.1</div><h3>四条变现路</h3></div><figure><img src="海报/D3-03-漫剧变现.png" alt=""></figure><div class="sec" id="s4-2"><div class="n">4.2</div><h3>一张图：七步流程 + 三道合规</h3></div><figure><img src="海报/D3-47-漫剧全流程合规.png" alt=""></figure><div class="sec" id="s4-3"><div class="n">4.3</div><h3>剧本：Lonely Mart（12 集大纲）</h3></div><figure><img src="海报/D3-35-剧本大纲.png" alt=""></figure><div class="sec" id="s4-4"><div class="n">4.4</div><h3>角色图 / 场景图：Lonely Mart 的资产</h3></div><figure><img src="海报/D3-37-资产图集.png" alt=""></figure><div class="sec" id="s4-5"><div class="n">4.5</div><h3>角色说明书：给 AI 一份演员档案</h3></div><figure><img src="海报/D3-31-角色说明书.png" alt=""></figure><div class="sec" id="s4-6"><div class="n">4.6</div><h3>分镜表：13 个镜头，79 秒</h3></div><figure><img src="海报/D3-36-分镜表.png" alt=""></figure><div class="sec" id="s4-7"><div class="n">4.7</div><h3>结构化提示词：八个维度</h3></div><figure><img src="海报/D3-32-八维提示词.png" alt=""></figure><div class="sec" id="s4-8"><div class="n">4.8</div><h3>素材命名：不用开图也知道是什么</h3></div><figure><img src="海报/D3-33-素材命名.png" alt=""></figure><div class="sec" id="s4-9"><div class="n">4.9</div><h3>从想法到成片：六步</h3></div><figure><img src="海报/D3-04-漫剧六步.png" alt=""></figure><div class="sec" id="s4-10"><div class="n">4.10</div><h3>一条片子，六个工具</h3></div><figure><img src="海报/D3-05-漫剧协同.png" alt=""></figure><div class="sec" id="s4-11"><div class="n">4.11</div><h3>对话式剪辑：说出来，它就把片子剪好</h3></div><figure><img src="海报/D3-49-自动剪辑.png" alt=""></figure><figure><img src="海报/D3-57-对话式剪辑.png" alt=""></figure><div class="linkrow"><a href="https://app.chatcut.io/zh/editor/f2cb75ab-beaf-49a4-93a6-2b73e0880e88" target="_blank" rel="noopener">▶ 打开这次真改的工程（ChatCut）<span>app.chatcut.io · 课堂演示 · 猫的10秒</span></a></div><div class="linkrow"><a href="https://chatcut.io" target="_blank" rel="noopener">ChatCut 官网（对话式剪辑）<span>https://chatcut.io</span></a></div><div class="sec" id="s4-12"><div class="n">4.12</div><h3>EP01 成片（剪映 1080P · 真实播放）</h3></div><div class="vwrap"><video controls preload="metadata" src="素材/视频/EP01-成片1080P.mp4"></video></div><div class="mod" id="m5"><h2>模块五 · 实操三：做游戏</h2></div><div class="sec" id="s5-1"><div class="n">5.1</div><h3>做游戏真的有人赚到钱（三个真事）</h3></div><figure><img src="海报/D3-41-做游戏真赚钱.png" alt=""></figure><div class="linkrow"><a href="https://www.bilibili.com/video/BV1hxXpBEEkC/" target="_blank" rel="noopener">B站原片 · 不上班怎么赚钱<span>https://www.bilibili.com/video/BV1hxXpBEEkC/</span></a></div><div class="sec" id="s5-2"><div class="n">5.2</div><h3>能做，但别指望它养活你</h3></div><figure><img src="海报/D3-06-游戏真相.png" alt=""></figure><div class="linkrow"><a href="飞机大战.html" target="_blank" rel="noopener">▶ 打开飞机大战（演示用）<span>飞机大战.html</span></a></div><div class="sec" id="s5-3"><div class="n">5.3</div><h3>让别人真的能玩上（最难的一步）</h3></div><figure><img src="海报/D3-45-让别人玩到.png" alt=""></figure><div class="mod" id="m6"><h2>模块六 · 实操四：做一个公司 Agent</h2></div><div class="sec" id="s6-1"><div class="n">6.1</div><h3>今天的样板：综合办公 Agent</h3></div><figure><img src="海报/D3-15-综合办公Agent.png" alt=""></figure><div class="sec" id="s6-2"><div class="n">6.2</div><h3>一个 Agent，就这五件</h3></div><figure><img src="海报/D3-09-Agent五件套.png" alt=""></figure><div class="sec" id="s6-3"><div class="n">6.3</div><h3>六步搭起来</h3></div><figure><img src="海报/D3-10-Agent六步.png" alt=""></figure><div class="sec" id="s6-4"><div class="n">6.4</div><h3>真跑一遍：三份材料，建出一个专家包</h3></div><figure><img src="实操记录/Agent-04-三份材料.png" alt=""></figure><figure><img src="实操记录/Agent-06-专家卡.png" alt=""></figure><div class="linkrow"><a class="dl" href="案例素材/综合办公室助手-专家包.zip" download>专家包 · 综合办公室助手（可直接装进 WorkBuddy）<span>点击下载 · 236 KB · 31 个文件</span></a></div><div class="sec" id="s6-5"><div class="n">6.5</div><h3>三问，全部通过</h3></div><figure><img src="海报/D3-55-验收三问.png" alt=""></figure><figure><img src="实操记录/Agent-09-现场问答-住宿标准.png" alt=""></figure><div class="sec" id="s6-6"><div class="n">6.6</div><h3>能用了，但还不好用</h3></div><figure><img src="海报/D3-56-它还差什么.png" alt=""></figure><div class="linkrow"><a class="dl" href="材料包-Day3.zip" download>材料包 · Day3 公司 Agent 实操<span>点击下载 · 材料包-Day3.zip</span></a></div><div class="mod" id="m7"><h2>模块七 · 多 AI 协同（含 Claude Code）</h2></div><div class="sec" id="s7-1"><div class="n">7.1</div><h3>Claude Code 在国内怎么用：接 DeepSeek 也能跑</h3></div><figure><img src="海报/D3-34-ClaudeCode接国内模型.png" alt=""></figure><div class="sec" id="s7-2"><div class="n">7.2</div><h3>这份课件，是四个 AI 一起做的</h3></div><figure><img src="海报/D3-48-四个AI一起做的课件.png" alt=""></figure><div class="sec" id="s7-3"><div class="n">7.3</div><h3>四个 AI，各干一段</h3></div><figure><img src="海报/D3-11-多AI分工.png" alt=""></figure><div class="sec" id="s7-4"><div class="n">7.4</div><h3>GitHub 这类地方，看到的是「别人做到了什么」</h3></div><figure><img src="海报/D3-28-外面能看到什么.png" alt=""></figure><div class="linkrow"><a href="https://github.com/trending" target="_blank" rel="noopener">GitHub Trending · 每天看榜<span>https://github.com/trending</span></a><a href="https://github.com/anthropics/skills" target="_blank" rel="noopener">官方 Skills 仓库<span>https://github.com/anthropics/skills</span></a><a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener">MCP 服务器清单<span>https://github.com/modelcontextprotocol/servers</span></a><a href="https://search.bilibili.com/all?keyword=AI%E5%81%9A%E7%9A%84%E5%B7%A5%E5%85%B7" target="_blank" rel="noopener">B站搜「AI 做的工具」<span>https://search.bilibili.com/all?keyword=AI%E5%81%9A%E7%9A%84%E5%B7%A5%E5%85%B7</span></a></div><div class="sec" id="s7-5"><div class="n">7.5</div><h3>外面的东西，怎么接进来</h3></div><figure><img src="海报/D3-21-外部怎么接进来.png" alt=""></figure><div class="sec" id="s7-6"><div class="n">7.6</div><h3>几万个 skill，只看三条</h3></div><figure><img src="海报/D3-12-技能筛选.png" alt=""></figure><div class="sec" id="s7-7"><div class="n">7.7</div><h3>跟 AI 对话，就补三块</h3></div><figure><img src="海报/D3-13-三模块对话.png" alt=""></figure><div class="sec" id="s7-8"><div class="n">7.8</div><h3>每天几百个新 skill，怎么选</h3></div><figure><img src="海报/D3-22-选skill五步.png" alt=""></figure><div class="mod" id="m8"><h2>收口</h2></div><div class="sec" id="s8-1"><div class="n">8.1</div><h3>今天带走三样</h3></div><figure><img src="海报/D3-14-今日总结.png" alt=""></figure></main>
+<button id="ntoggle">讲师提示 N</button>
+<div id="hud">J / K 翻节　·　点图放大　·　F 全屏　·　M 收起大纲</div>
+<div id="lb"><img alt=""></div>
+
+<div class="rb" id="rb" title="点我，问我点什么"><div class="catvidwrap"><video class="catvid" src="素材/视频/猫-小布循环.mp4" autoplay muted loop playsinline preload="auto"></video></div></div>
+<div class="rp" id="rp">
+  <div class="h"><span>小布 <b id="rprog" style="color:#0EC8A9;font-weight:800"></b></span><i id="rbClose">✕</i></div>
+  <div class="log" id="rlog"><div class="m b">我能做三件事：① 回答今天讲的方法（试试问「漫剧怎么做」）② 帮你找到某一节（问「分镜」「隐患」或「4.7」）③ 点下面的问题直接看。</div></div>
+  <div class="qs" id="rqs"><button data-q="今天讲什么？">今天讲什么？</button><button data-q="什么是 Agent？">什么是 Agent？</button><button data-q="漫剧怎么做？">漫剧怎么做？</button><button data-q="游戏能做吗？">游戏能做吗？</button></div>
+  <div class="in"><input id="rin" placeholder="问点什么…"><button id="rsend">发送</button></div>
+</div>
+<script>
+(function(){
+  const FAQ = [{"k": "讲什么|今天|内容", "q": "今天讲什么？", "a": "三件事：① AI 能做成六种东西 ② 三家老厂已经做到哪一步 ③ 给你们公司搭一个 Agent。"}, {"k": "Agent|智能体|是啥", "q": "什么是 Agent？", "a": "五件套：专家（谁干）+ 技能（怎么干）+ 知识库（拿什么）+ 连接器（连什么）+ 定时任务（什么时候跑）。"}, {"k": "漫剧", "q": "漫剧怎么做？", "a": "六步：剧本 → 分镜 → 出图 → 图生视频 → 配音剪辑 → 发布。最容易翻车的是角色长相每张不一样，先锁一张脸。"}, {"k": "游戏", "q": "游戏能做吗？", "a": "能。一天能做一个，成本几百到一千。但真正的门槛是分发和获客——先做内部工具型，别一上来做面向市场的。"}, {"k": "外网|内网|没网", "q": "单位没外网能用吗？", "a": "本机操作不需要外网（读文件、点界面）；云端功能回家或用热点；也可以用 WorkBuddy 或 Claude Code 外接国内模型。"}, {"k": "连不上|验证码|e-link", "q": "连不上怎么办？", "a": "先判断是权限还是接口：权限就找管理员开；接口不通就换路——导出文件、自动转发、或者直接让它操作电脑界面去抓。"}, {"k": "三个|对话|表达", "q": "怎么跟 AI 说清楚？", "a": "补三块：目的与结果（要什么成品、给谁看）→ 数据通路（材料从哪来）→ 呈现形式（Word、表格、飞书还是图）。口语化就行，但这三块要齐。"}, {"k": "谢谢|你是谁", "q": "你是谁？", "a": "我是这个课件里的小机器人——答案是我写死的，用来演示「网页里可以放个问答助手」。真接 AI，只要把接口换掉。"}];
+  const SECS = [{"num": "1.1", "title": "课前回顾：昨天到今天", "id": "s1-1", "mod": 0, "key": ["课", "前", "回", "顾", "昨", "天", "到", "今", "天"]}, {"num": "1.2", "title": "五个卡点，五条路", "id": "s1-2", "mod": 0, "key": ["五", "个", "卡", "点", "五", "条", "路"]}, {"num": "1.3", "title": "引子：70 年老厂，把检测交给了 AI（原视频）", "id": "s1-3", "mod": 0, "key": ["引", "子", "年", "老", "厂", "把", "检", "测", "交", "给", "原", "视", "频"]}, {"num": "2.1", "title": "什么是 Vibe Coding", "id": "s2-1", "mod": 1, "key": []}, {"num": "2.2", "title": "你想做的，几乎都能用它做", "id": "s2-2", "mod": 1, "key": ["你", "想", "做", "几", "乎", "都", "能", "用", "它", "做"]}, {"num": "2.3", "title": "六种形式，一眼看懂（有图）", "id": "s2-3", "mod": 1, "key": ["六", "种", "形", "式", "一", "眼", "看", "懂", "有", "图"]}, {"num": "2.4", "title": "AI 能做成六种东西（对照表）", "id": "s2-4", "mod": 1, "key": ["能", "做", "成", "六", "种", "东", "西", "对", "照", "表"]}, {"num": "2.5", "title": "不只是屏幕里：AI + 硬件", "id": "s2-5", "mod": 1, "key": ["不", "只", "屏", "幕", "里", "硬", "件"]}, {"num": "2.6", "title": "个人用 AI 做成了什么", "id": "s2-6", "mod": 1, "key": ["个", "人", "用", "做", "成"]}, {"num": "2.7", "title": "不会写代码，做了 15 个小程序", "id": "s2-7", "mod": 1, "key": ["不", "会", "写", "代", "码", "做", "个", "小", "程", "序"]}, {"num": "2.8", "title": "前 UI 设计师，做了二三十款", "id": "s2-8", "mod": 1, "key": ["前", "设", "计", "师", "做", "二", "三", "十", "款"]}, {"num": "2.9", "title": "四个案例：四件能拿在手里的东西", "id": "s2-9", "mod": 1, "key": ["四", "个", "案", "例", "四", "件", "能", "拿", "手", "里", "东", "西"]}, {"num": "2.10", "title": "这四个案例做对了什么", "id": "s2-10", "mod": 1, "key": ["这", "四", "个", "案", "例", "做", "对"]}, {"num": "2.11", "title": "案例 1 实拍：桌面生态鱼缸", "id": "s2-11", "mod": 1, "key": ["案", "例", "实", "拍", "桌", "面", "生", "态", "鱼", "缸"]}, {"num": "2.12", "title": "案例 2 实拍：AI 键盘（状态灯 + 当手柄打游戏）", "id": "s2-12", "mod": 1, "key": ["案", "例", "实", "拍", "键", "盘", "状", "态", "灯", "当", "手", "柄", "打", "游", "戏"]}, {"num": "2.13", "title": "案例 3 实拍：桌面宠物", "id": "s2-13", "mod": 1, "key": ["案", "例", "实", "拍", "桌", "面", "宠", "物"]}, {"num": "2.14", "title": "案例 4 实拍：CubeDesk 智能魔方台", "id": "s2-14", "mod": 1, "key": ["案", "例", "实", "拍", "智", "能", "魔", "方", "台"]}, {"num": "2.15", "title": "为什么做 → 怎么做 → AI 怎么接 → 怎么上线", "id": "s2-15", "mod": 1, "key": ["为", "做", "做", "接", "上", "线"]}, {"num": "2.16", "title": "做出来之后，怎么让人看见", "id": "s2-16", "mod": 1, "key": ["做", "出", "来", "之", "后", "让", "人", "看", "见"]}, {"num": "2.17", "title": "让 WorkBuddy 给你做一个飞书里点开就能用的工具", "id": "s2-17", "mod": 1, "key": ["让", "给", "你", "做", "一", "个", "飞", "书", "里", "点", "开", "就", "能", "用", "工", "具"]}, {"num": "3.1", "title": "不是它生成，是它替你操作", "id": "s3-1", "mod": 2, "key": ["不", "它", "生", "成", "它", "替", "你", "操", "作"]}, {"num": "4.1", "title": "四条变现路", "id": "s4-1", "mod": 3, "key": ["四", "条", "变", "现", "路"]}, {"num": "4.2", "title": "一张图：七步流程 + 三道合规", "id": "s4-2", "mod": 3, "key": ["一", "张", "图", "七", "步", "流", "程", "三", "道", "合", "规"]}, {"num": "4.3", "title": "剧本：Lonely Mart（12 集大纲）", "id": "s4-3", "mod": 3, "key": ["剧", "本", "集", "大", "纲"]}, {"num": "4.4", "title": "角色图 / 场景图：Lonely Mart 的资产", "id": "s4-4", "mod": 3, "key": ["角", "色", "图", "场", "景", "图", "资", "产"]}, {"num": "4.5", "title": "角色说明书：给 AI 一份演员档案", "id": "s4-5", "mod": 3, "key": ["角", "色", "说", "明", "书", "给", "一", "份", "演", "员", "档", "案"]}, {"num": "4.6", "title": "分镜表：13 个镜头，79 秒", "id": "s4-6", "mod": 3, "key": ["分", "镜", "表", "个", "镜", "头", "秒"]}, {"num": "4.7", "title": "结构化提示词：八个维度", "id": "s4-7", "mod": 3, "key": ["结", "构", "化", "提", "示", "词", "八", "个", "维", "度"]}, {"num": "4.8", "title": "素材命名：不用开图也知道是什么", "id": "s4-8", "mod": 3, "key": ["素", "材", "命", "名", "不", "用", "开", "图", "也", "知", "道"]}, {"num": "4.9", "title": "从想法到成片：六步", "id": "s4-9", "mod": 3, "key": ["从", "想", "法", "到", "成", "片", "六", "步"]}, {"num": "4.10", "title": "一条片子，六个工具", "id": "s4-10", "mod": 3, "key": ["一", "条", "片", "子", "六", "个", "工", "具"]}, {"num": "4.11", "title": "对话式剪辑：说出来，它就把片子剪好", "id": "s4-11", "mod": 3, "key": ["对", "话", "式", "剪", "辑", "说", "出", "来", "它", "就", "把", "片", "子", "剪", "好"]}, {"num": "4.12", "title": "EP01 成片（剪映 1080P · 真实播放）", "id": "s4-12", "mod": 3, "key": ["成", "片", "剪", "映", "真", "实", "播", "放"]}, {"num": "5.1", "title": "做游戏真的有人赚到钱（三个真事）", "id": "s5-1", "mod": 4, "key": ["做", "游", "戏", "真", "有", "人", "赚", "到", "钱", "三", "个", "真", "事"]}, {"num": "5.2", "title": "能做，但别指望它养活你", "id": "s5-2", "mod": 4, "key": ["能", "做", "但", "别", "指", "望", "它", "养", "活", "你"]}, {"num": "5.3", "title": "让别人真的能玩上（最难的一步）", "id": "s5-3", "mod": 4, "key": ["让", "别", "人", "真", "能", "玩", "上", "最", "难", "一", "步"]}, {"num": "6.1", "title": "今天的样板：综合办公 Agent", "id": "s6-1", "mod": 5, "key": ["今", "天", "样", "板", "综", "合", "办", "公"]}, {"num": "6.2", "title": "一个 Agent，就这五件", "id": "s6-2", "mod": 5, "key": ["一", "个", "就", "这", "五", "件"]}, {"num": "6.3", "title": "六步搭起来", "id": "s6-3", "mod": 5, "key": ["六", "步", "搭", "起", "来"]}, {"num": "7.1", "title": "Claude Code 在国内怎么用：接 DeepSeek 也能跑", "id": "s7-1", "mod": 6, "key": ["国", "内", "用", "接", "也", "能", "跑"]}, {"num": "7.2", "title": "这份课件，是四个 AI 一起做的", "id": "s7-2", "mod": 6, "key": ["这", "份", "课", "件", "四", "个", "一", "起", "做"]}, {"num": "7.3", "title": "四个 AI，各干一段", "id": "s7-3", "mod": 6, "key": ["四", "个", "各", "干", "一", "段"]}, {"num": "7.4", "title": "GitHub 这类地方，看到的是「别人做到了什么」", "id": "s7-4", "mod": 6, "key": ["这", "类", "地", "方", "看", "到", "别", "人", "做", "到"]}, {"num": "7.5", "title": "外面的东西，怎么接进来", "id": "s7-5", "mod": 6, "key": ["外", "面", "东", "西", "接", "进", "来"]}, {"num": "7.6", "title": "几万个 skill，只看三条", "id": "s7-6", "mod": 6, "key": ["几", "万", "个", "只", "看", "三", "条"]}, {"num": "7.7", "title": "跟 AI 对话，就补三块", "id": "s7-7", "mod": 6, "key": ["跟", "对", "话", "就", "补", "三", "块"]}, {"num": "7.8", "title": "每天几百个新 skill，怎么选", "id": "s7-8", "mod": 6, "key": ["每", "天", "几", "百", "个", "新", "选"]}, {"num": "8.1", "title": "今天带走三样", "id": "s8-1", "mod": 7, "key": ["今", "天", "带", "走", "三", "样"]}, {"num": "6.4", "title": "真跑一遍：三份材料，建出一个专家包", "id": "s6-4", "mod": 5, "key": ["真", "跑", "一", "遍", "三", "份", "材", "料"]}, {"num": "6.5", "title": "三问，全部通过", "id": "s6-5", "mod": 5, "key": ["三", "问", "全", "部", "通", "过"]}, {"num": "6.6", "title": "能用了，但还不好用", "id": "s6-6", "mod": 5, "key": ["能", "用", "了", "但", "还", "不", "好"]}];
+  const MODS = ["模块一 · 课程回顾 + 你们的卡点", "模块二 · 边界：Vibe Coding 能做到什么", "模块三 · 实操一：让 WorkBuddy 操作豆包做短视频", "模块四 · 实操二：AI 漫剧", "模块五 · 实操三：做游戏", "模块六 · 实操四：做一个公司 Agent", "模块七 · 多 AI 协同（含 Claude Code）", "收口"];
+  const PK = 'pb_progress_' + location.pathname.split('/').pop();
+  let seen = {};
+  try{ seen = JSON.parse(localStorage.getItem(PK) || '{}'); }catch(e){ seen = {}; }
+  function mark(id){ if(!seen[id]){ seen[id]=1; try{localStorage.setItem(PK, JSON.stringify(seen));}catch(e){} updProg(); } }
+  function updProg(){
+    const n = Object.keys(seen).length, t = SECS.length;
+    const el = document.getElementById('rprog'); if(el) el.textContent = n+'/'+t;
+  }
+  const siv = new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){ setTimeout(()=>{ if(e.isIntersecting) mark(e.target.id); }, 1200); }
+  }),{threshold:.55});
+  document.querySelectorAll('.mod[id],.sec[id]').forEach(x=>{
+    if(x.classList.contains('sec')) siv.observe(x);
+  });
+  setTimeout(updProg,300);
+  const log=document.getElementById('rlog'), inp=document.getElementById('rin');
+  document.getElementById('rb').onclick=()=>document.getElementById('rp').classList.toggle('on');
+  document.getElementById('rbClose').onclick=()=>document.getElementById('rp').classList.remove('on');
+  function push(t,who){const d=document.createElement('div');d.className='m '+who;d.innerHTML=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+  function typing(on){
+    let el=document.getElementById('rtyping');
+    if(on && !el){ el=document.createElement('div'); el.id='rtyping'; el.className='m b';
+      el.innerHTML='<span class="dots"><i></i><i></i><i></i></span>'; log.appendChild(el); log.scrollTop=log.scrollHeight; }
+    if(!on && el) el.remove();
+  }
+  function findSection(t){
+    let best=null, score=0;
+    for(const s of SECS){
+      let sc=0;
+      if(t.includes(s.num)) sc+=10;
+      for(const ch of s.key){ if(ch && t.includes(ch)) sc+=1; }
+      if(sc>score){ score=sc; best=s; }
+    }
+    return score>=1 ? best : null;
+  }
+  function answer(text){
+    const t=text.trim(); if(!t) return;
+    push(t,'u');
+    typing(true);
+    setTimeout(()=>{
+      typing(false);
+      let hit=null;
+      for(const f of FAQ){ if(f.q===t) {hit=f;break;}
+        const keys=(f.k||'').split('|').filter(Boolean);
+        if(keys.some(k=>t.includes(k))) {hit=f;break;} }
+      if(hit){ push(hit.a,'b'); return; }
+      if(/进度|讲到哪|还剩|讲了多少|到哪了/.test(t)){
+        const list=SECS.filter(s=>seen[s.id]);
+        const next=SECS.find(s=>!seen[s.id]);
+        push('已经讲过 <b>'+list.length+'</b> / '+SECS.length+' 节。'+
+             (next? '<br>下一节是 <b>'+next.num+' '+next.title+'</b>。<br><a href="#'+next.id+'" class="jump">跳过去 →</a>' : '<br>全部讲完了。'),'b');
+        return;
+      }
+      if(/回顾|总结|上半场|讲到什么|讲了些啥/.test(t)){
+        if(!Object.keys(seen).length){ push('还没开始讲呢，先往下滚一滚。','b'); return; }
+        let out='<b>到目前为止讲到：</b><br>';
+        MODS.forEach((mod,mi)=>{
+          const arr=SECS.filter(s=>s.mod===mi && seen[s.id]);
+          if(arr.length) out += '· '+mod+'：'+arr.map(s=>s.num+' '+s.title).join('、')+'<br>';
+        });
+        push(out,'b'); return;
+      }
+      const sec=findSection(t);
+      if(sec){ push('在 <b>'+sec.num+' '+sec.title+'</b>。<br><a href="#'+sec.id+'" class="jump">跳到这一节 →</a>','b'); return; }
+      push('这个我还没写进答案里——课上问老师吧。<br><span style="color:#7EA79A;font-size:12px">（我是演示机器人，答案写死的；真接 AI 只要换接口）</span>','b');
+    }, 520);
+  }
+  document.getElementById('rsend').onclick=()=>{answer(inp.value);inp.value='';};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){answer(inp.value);inp.value='';}});
+  document.querySelectorAll('#rqs button').forEach(b=>b.onclick=()=>answer(b.dataset.q));
+log.addEventListener('click',e=>{
+  const a=e.target.closest('a.jump'); if(!a) return;
+  setTimeout(()=>document.getElementById('rp').classList.remove('on'),200);
+});
+})();
+</script>
+<script>
+const bar=document.querySelector('#bar i');
+addEventListener('scroll',()=>{const h=document.documentElement;
+ document.body.classList.toggle('scrolled', h.scrollTop > innerHeight*0.55);
+ bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'});
+document.getElementById('navtoggle').addEventListener('click',()=>document.body.classList.toggle('navhide'));
+const nt=document.getElementById('ntoggle');
+if(document.querySelector('.note')){nt.classList.add('show');
+ nt.addEventListener('click',()=>{document.body.classList.toggle('notes');nt.classList.toggle('on')});}
+const figs=[...document.querySelectorAll('figure')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'-8% 0px -8% 0px'});
+figs.forEach(f=>io.observe(f));
+const lb=document.getElementById('lb'),lbimg=lb.querySelector('img');
+figs.forEach(f=>{
+ f.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const r=f.getBoundingClientRect();const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+  f.style.transform=`perspective(1200px) rotateX(${(0.5-py)*5}deg) rotateY(${(px-0.5)*5}deg) scale(1.012)`;
+  f.style.setProperty('--mx',(px*100)+'%');f.style.setProperty('--my',(py*100)+'%');
+ });
+ f.addEventListener('pointerleave',()=>{f.style.transform=''});
+ f.addEventListener('click',()=>{lbimg.src=f.querySelector('img').src;lb.classList.add('on')});
+});
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+const links=[...document.querySelectorAll('#toc a')];
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+ links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
+}}),{rootMargin:'-12% 0px -74% 0px'});
+document.querySelectorAll('.mod[id],.sec[id]').forEach(x=>spy.observe(x));
+const heads=[...document.querySelectorAll('.sec')];
+addEventListener('keydown',e=>{
+ const y=scrollY+120;
+ if(e.key==='j'||e.key==='J'){const n=heads.find(h=>h.offsetTop>y);n&&n.scrollIntoView({behavior:'smooth'})}
+ if(e.key==='k'||e.key==='K'){const p=[...heads].reverse().find(h=>h.offsetTop<y-140);p&&p.scrollIntoView({behavior:'smooth'})}
+ if(e.key==='Escape')lb.classList.remove('on');
+ if(e.key==='f'||e.key==='F')document.documentElement.requestFullscreen?.();
+ if(e.key==='m'||e.key==='M')document.body.classList.toggle('navhide');
+ if(e.key==='n'||e.key==='N'){document.body.classList.toggle('notes');
+   document.getElementById('ntoggle').classList.toggle('on');}
+});
+// 封面
+const cover=document.getElementById('cover');
+if(cover)cover.addEventListener('click',()=>{document.getElementById('m1')?.scrollIntoView({behavior:'smooth'})});
+// 拖动 logo 云
+document.querySelectorAll('.fld').forEach(fld=>{
+ const chips=[...fld.querySelectorAll('.fchip')];
+ const st=chips.map(c=>({el:c,x:c.offsetLeft,y:c.offsetTop,
+   vx:Math.random()*.7-.35,vy:Math.random()*.7-.35}));
+ let mx=-9999,my=-9999;
+ fld.addEventListener('pointermove',e=>{const b=fld.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;});
+ fld.addEventListener('pointerleave',()=>{mx=-9999;my=-9999;});
+ const W=()=>fld.clientWidth,H=()=>fld.clientHeight;
+ (function tick(){
+   st.forEach(o=>{const c=o.el,w=c.offsetWidth,h=c.offsetHeight;
+     if(c.classList.contains('sel'))return;
+     const cx=o.x+w/2,cy=o.y+h/2,dx=cx-mx,dy=cy-my,d=Math.hypot(dx,dy);
+     if(d<150&&d>1){o.vx+=dx/d*.08;o.vy+=dy/d*.08;}
+     const sp=Math.hypot(o.vx,o.vy);if(sp>.9){o.vx=o.vx/sp*.9;o.vy=o.vy/sp*.9;}
+     o.x+=o.vx;o.y+=o.vy;
+     if(o.x<4){o.x=4;o.vx=Math.abs(o.vx);} if(o.x+w>W()-4){o.x=W()-w-4;o.vx=-Math.abs(o.vx);}
+     if(o.y<4){o.y=4;o.vy=Math.abs(o.vy);} if(o.y+h>H()-60){o.y=H()-h-60;o.vy=-Math.abs(o.vy);}
+     c.style.left=o.x+'px';c.style.top=o.y+'px';
+   });
+   requestAnimationFrame(tick);
+ })();
+ fld.addEventListener('click',()=>{
+   chips.forEach(x=>x.classList.remove('sel'));
+   const box=fld.querySelector('.finfo');if(box)box.innerHTML='<b>点一个看看</b><span>它分别是干什么的</span>';
+ });
+ chips.forEach(c=>c.addEventListener('click',e=>{
+   e.stopPropagation();
+   const box=fld.querySelector('.finfo');
+   if(c.classList.contains('sel')){c.classList.remove('sel');
+     if(box)box.innerHTML='<b>点一个看看</b><span>它分别是干什么的</span>';return;}
+   chips.forEach(x=>x.classList.remove('sel'));c.classList.add('sel');
+   if(box)box.innerHTML='<b>'+c.dataset.name+'</b><span>'+(c.dataset.desc||'')+'</span>';
+ }));
+});
+// 行业切换
+document.querySelectorAll('.ibox .ib').forEach(b=>b.addEventListener('click',()=>{
+ const i=b.dataset.i;
+ document.querySelectorAll('.ibox .ib').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.ibox .ip').forEach(p=>p.classList.toggle('on',p.dataset.i===i));
+}));
+</script></body></html>
